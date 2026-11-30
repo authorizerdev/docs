@@ -546,7 +546,7 @@ stored per client in 4a (that would be a schema change); ping in 4b adds both.
 | Surface | Change |
 | --- | --- |
 | HTTP | `POST /oauth/bc-authorize`; CIBA grant on `/oauth/token`; `GET`/`POST /oauth/bc-approve` |
-| GraphQL / gRPC / REST | `grant_types` on admin client create/update/read (`make generate-graphql`, `make proto-gen`, `make proto-gen-clients`) |
+| GraphQL / gRPC / REST | `backchannel_token_delivery_mode` on admin client create/update/read (`make generate-graphql`, `make proto-gen`, `make proto-gen-clients`) |
 | Dashboard | §10 |
 | SDKs | JS and Python: a `requireApproval(...)` helper that starts a request and polls with backoff, and a resource-server helper that verifies `act`, `authorization_details` and `ciba.msg`. Go on demand |
 | MCP | Reference example (`authorizerdev/examples/with-ciba`): an MCP tool gated by approval; when the MCP host supports URL-mode elicitation, the tool surfaces the approval link to the user directly |
@@ -629,7 +629,7 @@ All eight accepted as recommended (2026-11-30).
 
 | Need | Reused as-is | Extended | New |
 | --- | --- | --- | --- |
-| Client authentication | `clientauth.ResolveClient` + `RequireServiceAccountKind` | — | per-client `grant_types` check |
+| Client authentication | `clientauth.ResolveClient` + `RequireServiceAccountKind` | — | per-client CIBA check (`grant_types` column) |
 | User lookup, tenant check | `GetUserByID`, `GetOrgMembership`, `storage.IsNotFound` | — | — |
 | Pending state, single use, polling | `SetCache`/`GetCache`, `SetCacheNX`, `IncrementCache` | — | — |
 | Hints | `ParseJWTToken`, the `token_type` check of `parseIDTokenHintSubject` | — | `aud` check |
@@ -638,7 +638,7 @@ All eight accepted as recommended (2026-11-30).
 | Notifications | `email.Provider.SendEmail`, `asyncutil.Go`, webhook delivery | webhook payload variant (as SCIM) | `ciba_approval` template, `user.approval_requested` event |
 | Limits | `IncrementCache` (login-lockout pattern) | — | — |
 | Discovery, audit, metrics | `openid_config.go` conditional fields, `audit.Event`, `metrics.RecordSecurityEvent` | — | event constants |
-| Admin API | client registry `grant_types` column | `grant_types` on admin client APIs | — |
+| Admin API | client registry `grant_types` column | `backchannel_token_delivery_mode` on admin client APIs | — |
 | Endpoints | — | CIBA branch in `/oauth/token` | `/oauth/bc-authorize` |
 
 No storage schema changes; no new memory-store primitive. One login-UI change
