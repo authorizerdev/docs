@@ -62,7 +62,7 @@ Agent (service account)        Authorizer                       User
 |---|---|---|
 | `--enable-ciba` | `false` | Serves `/oauth/bc-authorize`, the approval page `/oauth/bc-approve`, the CIBA grant, and advertises them in discovery. |
 | `--ciba-request-ttl` | `300` | Request lifetime in seconds (1–600). `requested_expiry` can shorten it. |
-| `--ciba-poll-interval` | `5` | Minimum seconds between polls. |
+| `--ciba-poll-interval` | `5` | Minimum seconds between polls (2–60). |
 | `--ciba-max-requests-per-user` | `3` | Requests one agent may make for one user per request-TTL window. |
 | `--ciba-max-requests-per-user-total` | `10` | Requests all agents together may make for one user per window. |
 | `--ciba-step-up-max-age` | `300` | The user must have signed in within this many seconds to approve. |
@@ -184,7 +184,7 @@ The token has no `sid`, so it is refused by Authorizer's own APIs.
 
 The email (or your app, via the webhook) links to `/oauth/bc-approve?id=…`. The page:
 
-- asks the user to sign in if needed, and again if their sign-in is older than `--ciba-step-up-max-age` or was by magic link (the link itself arrived by email, so a mailbox-only sign-in proves nothing new). Other ways in that rely on the mailbox — an email-verification link, or a password reset — still count; enable MFA for users who approve high-value actions;
+- asks the user to sign in if needed, and again if their sign-in is older than `--ciba-step-up-max-age` or was by magic link. Signing in again ends the user's current Authorizer session first, so opening an approval link some time after signing in signs the user out of other apps that share that session (the link itself arrived by email, so a mailbox-only sign-in proves nothing new). Other ways in that rely on the mailbox — an email-verification link, or a password reset — still count; enable MFA for users who approve high-value actions;
 - shows the agent's registered name, the action details and the binding message (both labelled as the agent's own, *not verified*), the API and the scopes;
 - offers **Approve**, **Deny** (the agent can't ask this user again for an hour) and **Deny and block this agent** (24 hours).
 
