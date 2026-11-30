@@ -205,7 +205,26 @@ Register a webhook for **`user.approval_requested`** to push the request to your
 }
 ```
 
-The link is a lookup handle, not a credential: approving still needs the user's own signed-in session.
+The link is a lookup handle, not a credential: approving still needs the user's own signed-in session. Verify the `X-Authorizer-Signature` header, an HMAC-SHA256 of the request body keyed with Authorizer's `--client-secret`, before you show the link to anyone.
+
+### Show it inside an MCP client: URL elicitation
+
+When the agent is an MCP server and the user is at the MCP client, the server can show the approval link right there. To do this it uses [URL-mode elicitation](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation): it receives the link on the webhook above and sends it to the client with `elicitation/create` (`mode: "url"`). Name the user in `login_hint` from the `sub` of the MCP caller's own token, so the person who opens the link is the only one who can approve. Put a short reference in the binding message so that you can match the webhook to the tool call and the user can match the page to the client. The [with-ciba example](https://github.com/authorizerdev/examples/tree/main/with-ciba) has a working server and client.
+
+## Monitor it
+
+- Audit events:
+  - `ciba.requested`, `ciba.approved`, `ciba.denied`, `ciba.blocked` and `ciba.token_issued`.
+  - `ciba.expired`, written the first time the agent polls a request that expired undecided. A request the agent never polls again leaves only `ciba.requested`.
+  - Only requests that could reach a user are recorded.
+- Prometheus:
+  - `authorizer_ciba_outcomes_total{client_id, outcome}`, where `outcome` is `approved`, `denied`, `blocked` or `expired`. Alert on a high deny rate per agent:
+    ```promql
+    sum by (client_id) (rate(authorizer_ciba_outcomes_total{outcome=~"denied|blocked"}[1h]))
+      / sum by (client_id) (rate(authorizer_ciba_outcomes_total[1h]))
+    ```
+  - `authorizer_ciba_time_to_decision_seconds{outcome}`: how long users take to decide.
+  - `authorizer_security_events_total{event="ciba_channel_failed", reason="email"|"webhook"}`: approval requests that could not be delivered.
 
 ## Security summary
 
@@ -213,6 +232,6 @@ The link is a lookup handle, not a credential: approving still needs the user's 
 - Organization-scoped agents can only reach members of their organization.
 - Per-agent and per-user caps, blocks after a deny, and a per-client rate limit (60 requests/minute) bound approval fatigue.
 - Tokens are delegated, bound to one external API and the approved action, valid five minutes, never usable at Authorizer itself, and cannot be [exchanged](./token-exchange) for an unbound token.
-- Audit events: `ciba.requested`, `ciba.approved`, `ciba.denied`, `ciba.blocked`, `ciba.token_issued`.
+- Every request, decision, expiry and token issuance is audited ([Monitor it](#monitor-it)).
 
 Not supported yet: ping and push delivery, `user_code`, signed requests, email or phone hints.
