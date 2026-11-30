@@ -1,6 +1,6 @@
 # CIBA: human approval for agent actions
 
-**Status**: design, revision 8 (decisions accepted; implemented in
+**Status**: design, revision 9 (decisions accepted; implemented in
 authorizer#953 and the CIBA core PR — see §15), (after principal-engineer, security and CTO
 reviews, a reuse pass, a line-by-line check of every code claim, and a check
 against the text of CIBA Core 1.0, RFC 9396 and RFC 8707. Phase 4 of the agent-readiness plan. Ships as **beta**.
@@ -121,9 +121,9 @@ Startup checks with `--enable-ciba`:
   Authentication Endpoint MUST utilize TLS." Links and the issuer are built
   from `--url`, so it is the right thing to check behind a TLS-terminating
   proxy.
-- Refuse to start on DynamoDB or Cassandra/ScyllaDB without `--redis-url`:
-  there the database memory store's `SetCacheNX` is an upsert, so single
-  redemption and first-decision-wins would not hold.
+- No Redis requirement on any database: the database memory store's
+  single-use claim (`SetCacheNX`) is atomic on every backend, using a
+  conditional insert on DynamoDB and Cassandra/ScyllaDB (authorizer#957).
 - Warn when SMTP is not configured: approval links then reach users only
   through a `user.approval_requested` webhook. A warning, not a refusal, so
   startup does not depend on webhook rows in the database.
@@ -553,7 +553,7 @@ stored per client in 4a (that would be a schema change); ping in 4b adds both.
 | Dashboard | §10 |
 | SDKs | JS and Python: a `requireApproval(...)` helper that starts a request and polls with backoff, and a resource-server helper that verifies `act`, `authorization_details` and `ciba.msg`. Go on demand |
 | MCP | Reference example (`authorizerdev/examples/with-ciba`): an MCP tool gated by approval; when the MCP host supports URL-mode elicitation, the tool surfaces the approval link to the user directly |
-| Docs | A CIBA guide (setup, Redis and SMTP requirements, resource-server verification), and a step-up guide for agents that can open the user's browser (§1.1: `prompt=login` / `max_age`, `auth_time`, then token exchange) |
+| Docs | A CIBA guide (setup, SMTP and webhook delivery, resource-server verification), and a step-up guide for agents that can open the user's browser (§1.1: `prompt=login` / `max_age`, `auth_time`, then token exchange) |
 
 ## 12. Tests
 
@@ -648,6 +648,13 @@ No storage schema changes; no new memory-store primitive. One login-UI change
 (`web/app`), with its own test.
 
 ## 15. Review log
+
+Revision 9: the Redis requirement on DynamoDB and Cassandra/ScyllaDB (added in
+revision 7) is removed. authorizer#957 adds `storage.ClaimSessionToken`, an
+atomic insert-if-absent (conditional `PutItem` on DynamoDB, `INSERT ... IF NOT
+EXISTS` on Cassandra/ScyllaDB), so the database memory store's claim is atomic
+everywhere — which also closes the same replay gap for SAML assertions,
+client-assertion `jti` and TOTP codes on those databases.
 
 Revision 8 (second review of all PRs):
 
