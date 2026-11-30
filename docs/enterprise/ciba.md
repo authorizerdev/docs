@@ -73,7 +73,6 @@ Requirements:
 - `--url` must be `https` (CIBA requires TLS); `http` is accepted on `localhost` for development.
 - A way to reach users: SMTP (the `ciba_approval` email), or a webhook for `user.approval_requested`, or both.
 - With an explicit `--allowed-origins` list, include the server's own origin so the login page can return users to the approval page.
-- On DynamoDB or Cassandra/ScyllaDB, set `--redis-url`. Without Redis the session store is the database, and on those databases it cannot claim a key atomically, which single redemption depends on; the server refuses to start otherwise.
 
 **2. Register the agent for CIBA**
 
