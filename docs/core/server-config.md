@@ -141,6 +141,7 @@ Organization / UI:
 - **`--enable-login-page`**: set to `false` to disable the built-in login UI.
 - **`--enable-playground`**: set to `false` to disable the GraphQL playground.
 - **`--enable-graphql-introspection`**: set to `false` in hardened environments.
+- **`--enable-ciba`** (beta, 2.5.0+): human approval for agent actions (OpenID CIBA, poll mode). See [Human Approval for Agent Actions](../enterprise/ciba) for this flag and the `--ciba-*` flags.
 
 ---
 

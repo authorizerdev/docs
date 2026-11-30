@@ -46,6 +46,7 @@ const sidebars: SidebarsConfig = {
         'enterprise/saml-idp',
         'enterprise/scim',
         'enterprise/token-exchange',
+        'enterprise/ciba',
         'enterprise/agent-identity',
         'enterprise/workload-identity',
       ],
