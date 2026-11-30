@@ -1,6 +1,6 @@
 # CIBA: human approval for agent actions
 
-**Status**: design, revision 7 (decisions accepted; implemented in
+**Status**: design, revision 8 (decisions accepted; implemented in
 authorizer#953 and the CIBA core PR — see §15), (after principal-engineer, security and CTO
 reviews, a reuse pass, a line-by-line check of every code claim, and a check
 against the text of CIBA Core 1.0, RFC 9396 and RFC 8707. Phase 4 of the agent-readiness plan. Ships as **beta**.
@@ -648,6 +648,29 @@ No storage schema changes; no new memory-store primitive. One login-UI change
 (`web/app`), with its own test.
 
 ## 15. Review log
+
+Revision 8 (second review of all PRs):
+
+- Enumeration on the database memory store: undeliverable requests read the
+  cross-client counter while deliverable ones incremented it, and on that
+  store IncrementCache is several statements. Both paths now increment (a
+  shadow counter for undeliverable requests). The timing probe could not see
+  it behind bcrypt client authentication, so a deterministic test records the
+  storage calls per outcome and requires them identical.
+- The "not Authorizer" resource check is host *and* port (default ports 80
+  and 443 equal); host-only refused every localhost API.
+- "Deny and block" has its own 24-hour key so a later plain deny cannot
+  shorten it.
+- The sign-in detour forwards the MFA-gate parameters, so social/SSO login
+  with MFA does not loop.
+- CIBA can be enabled only on a service account whose allowed scopes include
+  openid; `--ciba-poll-interval` is 2–60.
+- Tests on the database memory store, approve/deny race, approve after
+  expiry, deny blocks, revoked-user polling.
+- Deferred from §10 to a follow-up: the `ciba.expired` audit event (needs an
+  expiry sweep), the time-to-decision histogram and per-client deny-rate
+  metric. The login UI change (`isCibaApproveURL`) has no unit test because
+  `web/app` has no test runner; it is covered end to end by the example run.
 
 Revision 7 (security review of the implementation, authorizer#954):
 
