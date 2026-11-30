@@ -670,7 +670,10 @@ Revision 8 (second review of all PRs):
 - Deferred from §10 to a follow-up: the `ciba.expired` audit event (needs an
   expiry sweep), the time-to-decision histogram and per-client deny-rate
   metric. The login UI change (`isCibaApproveURL`) has no unit test because
-  `web/app` has no test runner; it is covered end to end by the example run.
+  `web/app` has no test runner; it was verified in a headless browser against
+  the built image (no session → `/app` sign-in → back on the approval page →
+  Approve → the agent's poll returns tokens). Adding it to the e2e-playground
+  suite is a follow-up.
 
 Revision 7 (security review of the implementation, authorizer#954):
 
