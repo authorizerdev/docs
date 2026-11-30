@@ -1,6 +1,6 @@
 # CIBA: human approval for agent actions
 
-**Status**: design, revision 9 (decisions accepted; implemented in
+**Status**: design, revision 10 (decisions accepted; implemented in
 authorizer#953 and the CIBA core PR — see §15), (after principal-engineer, security and CTO
 reviews, a reuse pass, a line-by-line check of every code claim, and a check
 against the text of CIBA Core 1.0, RFC 9396 and RFC 8707. Phase 4 of the agent-readiness plan. Ships as **beta**.
@@ -648,6 +648,30 @@ No storage schema changes; no new memory-store primitive. One login-UI change
 (`web/app`), with its own test.
 
 ## 15. Review log
+
+Revision 10: the deferred follow-ups are done (authorizer#958, examples#26).
+
+- `ciba.expired` is written the first time the agent's poll finds an
+  undecided request expired, claimed once with `SetCacheNX`. There is no
+  sweep, because the memory store cannot be scanned on every backend. A
+  request the agent never polls again therefore leaves only `ciba.requested`.
+  Every expired poll makes the same store call, so timing does not reveal
+  which requests could reach a user.
+- Metrics:
+  - `authorizer_ciba_outcomes_total{client_id,outcome}` gives the alertable
+    per-agent deny rate. `client_id` is bounded to admin-registered service
+    accounts.
+  - `authorizer_ciba_time_to_decision_seconds{outcome}` needs the request
+    record to carry `created_at`.
+- The login-UI detour is covered by an e2e-playground spec. It runs against
+  an instance behind TLS, with no http bypass, and fails when
+  `isCibaApproveURL` is disabled.
+- MCP URL elicitation (§11): the example MCP server gets the approval link from
+  the HMAC-signed `user.approval_requested` webhook and elicits only links to
+  `/oauth/bc-approve`. It names the user from its caller's token `sub`, which
+  meets MCP's "same user starts and completes" rule, and matches the webhook
+  by a reference carried in the binding message. Authorizer refuses webhooks to
+  private addresses, so a local run needs a tunnel.
 
 Revision 9: the Redis requirement on DynamoDB and Cassandra/ScyllaDB (added in
 revision 7) is removed. authorizer#957 adds `storage.ClaimSessionToken`, an
