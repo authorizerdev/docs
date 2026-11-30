@@ -73,6 +73,7 @@ Requirements:
 - `--url` must be `https` (CIBA requires TLS); `http` is accepted on `localhost` for development.
 - A way to reach users: SMTP (the `ciba_approval` email), or a webhook for `user.approval_requested`, or both.
 - With an explicit `--allowed-origins` list, include the server's own origin so the login page can return users to the approval page.
+- On DynamoDB or Cassandra/ScyllaDB, set `--redis-url`. Without Redis the session store is the database, and on those databases it cannot claim a key atomically, which single redemption depends on; the server refuses to start otherwise.
 
 **2. Register the agent for CIBA**
 
@@ -180,8 +181,8 @@ The token has no `sid`, so it is refused by Authorizer's own APIs.
 
 The email (or your app, via the webhook) links to `/oauth/bc-approve?id=…`. The page:
 
-- asks the user to sign in if needed, and again if their sign-in is older than `--ciba-step-up-max-age` or was by magic link (the link itself arrived by email, so a mailbox-only sign-in proves nothing new);
-- shows the agent's registered name, the action details, the API, the scopes, and the binding message labelled *not verified*;
+- asks the user to sign in if needed, and again if their sign-in is older than `--ciba-step-up-max-age` or was by magic link (the link itself arrived by email, so a mailbox-only sign-in proves nothing new). Other ways in that rely on the mailbox — an email-verification link, or a password reset — still count; enable MFA for users who approve high-value actions;
+- shows the agent's registered name, the action details and the binding message (both labelled as the agent's own, *not verified*), the API and the scopes;
 - offers **Approve**, **Deny** (the agent can't ask this user again for an hour) and **Deny and block this agent** (24 hours).
 
 Customize the email under **Email Templates → CIBA approval request** (`{{.agent_name}}`, `{{.binding_message}}`, `{{.approval_url}}`, `{{.expires_in_minutes}}`, `{{.resource}}`).
@@ -209,7 +210,7 @@ The link is a lookup handle, not a credential: approving still needs the user's 
 - Only opted-in service accounts can start a request; only the user, in their own recent session, on Authorizer's page, can approve.
 - Organization-scoped agents can only reach members of their organization.
 - Per-agent and per-user caps, blocks after a deny, and a per-client rate limit (60 requests/minute) bound approval fatigue.
-- Tokens are delegated, bound to one external API and the approved action, valid five minutes, and never usable at Authorizer itself.
+- Tokens are delegated, bound to one external API and the approved action, valid five minutes, never usable at Authorizer itself, and cannot be [exchanged](./token-exchange) for an unbound token.
 - Audit events: `ciba.requested`, `ciba.approved`, `ciba.denied`, `ciba.blocked`, `ciba.token_issued`.
 
 Not supported yet: ping and push delivery, `user_code`, signed requests, email or phone hints.
