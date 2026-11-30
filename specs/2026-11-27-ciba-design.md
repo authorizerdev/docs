@@ -1,8 +1,9 @@
 # CIBA: human approval for agent actions
 
-**Status**: design, revision 5 (after principal-engineer, security and CTO
+**Status**: design, revision 6 (decisions accepted; implemented in
+authorizer#953 and the CIBA core PR — see §15), (after principal-engineer, security and CTO
 reviews, a reuse pass, a line-by-line check of every code claim, and a check
-against the text of CIBA Core 1.0, RFC 9396 and RFC 8707; see §15). Phase 4 of the agent-readiness plan. Ships as **beta**.
+against the text of CIBA Core 1.0, RFC 9396 and RFC 8707. Phase 4 of the agent-readiness plan. Ships as **beta**.
 Builds on RFC 8693 delegation (`AGENTIC_DELEGATION_DESIGN.md`), the consent
 screen (`2026-08-11-cimd-and-consent.md`) and FGA conditions (authorizer#945,
 released in 2.4.10).
@@ -120,33 +121,31 @@ Startup checks with `--enable-ciba`:
   Authentication Endpoint MUST utilize TLS." Links and the issuer are built
   from `--url`, so it is the right thing to check behind a TLS-terminating
   proxy.
-- At least one channel must be able to reach users: SMTP configured, or a
-  webhook registered for `user.approval_requested`. Otherwise refuse to start,
-  since 4a has no in-app channel and requests could never be approved. (A
-  webhook registered later is detected at request time; until one exists the
-  server logs a warning on each request.)
+- Warn when SMTP is not configured: approval links then reach users only
+  through a `user.approval_requested` webhook. A warning, not a refusal, so
+  startup does not depend on webhook rows in the database.
 - Warn when `--allowed-origins` is an explicit list without the server's own
   origin: the sign-in detour back to the approval page would be refused
   (§4.3).
 - Warn when magic link is the only enabled sign-in method: under decision 5
   no session could satisfy step-up, so no request could be approved.
-- Warn when the active FGA model has no `type agent`: delegated checks made
-  through Authorizer then authorize as the user alone (`fga_agent.go`).
-- Multiple replicas need a shared memory store (Redis or the database store);
-  with the in-memory store a request made on one replica is invisible to the
-  others.
+- No FGA warning: CIBA tokens never reach Authorizer's permission APIs (§5).
+  No replica warning: the memory store is Redis or, by default whenever a
+  database is configured, the database store, both shared across replicas.
 
 **Per-client opt-in.** A client may use CIBA only if it is a `service_account`
-and its `grant_types` includes `urn:openid:params:grant-type:ciba`. The
-`grant_types` column exists on every backend (no schema change) but is written
-only by dynamic registration and enforced nowhere, and the admin client APIs do
-not expose it; 4a adds an additive `grant_types` field to `_create_client` /
-`_update_client` (and gRPC/REST) and enforces it for CIBA only. Dynamic and
+registered with `backchannel_token_delivery_mode: "poll"`, a new optional field
+on `_create_client` / `_update_client` / `Client` (and gRPC/REST): `"poll"`
+enables, `""` disables, omitted leaves it unchanged. It is stored as
+`urn:openid:params:grant-type:ciba` in the existing `grant_types` column (no
+schema change). A generic `grant_types` field was rejected: only the CIBA grant
+would be enforced, so an admin setting it would expect restrictions that do
+not exist. Dynamic and
 CIMD clients can never obtain CIBA.
 
 CIBA §4 makes `backchannel_token_delivery_mode` REQUIRED client metadata. 4a
 supports poll only, so adding the CIBA grant to a client registers it for
-poll; the admin APIs and dashboard say so. Ping (4b) adds the stored field.
+poll; the field carries CIBA's own metadata name. Ping (4b) adds a value.
 
 CIBA §7.2 recommends against shared secrets ("It is RECOMMENDED that Clients
 not send shared secrets in the Authentication Request"), so workload identity
@@ -365,10 +364,10 @@ emails and webhooks.
 | --- | --- |
 | Unknown id, or issued to another client | `invalid_grant` |
 | Pending | `authorization_pending` |
-| Polled faster than `interval` | `slow_down`; interval grows by 5 s for this request (CIBA §11) |
-| Expired (within the grace period, §6) | `expired_token` |
+| Undecided, polled faster than `interval` | `slow_down`; interval grows by 5 s for this request (CIBA §11) |
+| Undecided and expired (within the grace period, §6) | `expired_token` |
 | Denied | `access_denied` |
-| Approved, first redemption | tokens (§5); the id is then spent (CIBA §10.1.1) |
+| Approved, first redemption | tokens (§5); the id is then spent (CIBA §10.1.1). An approval is final: it can be redeemed during the grace period even if the poll lands after `expires_at` |
 | Approved, already redeemed | `invalid_grant` |
 
 The successful response is the OIDC Core §3.1.3.3 token response:
@@ -504,7 +503,7 @@ needed in 4a.
 ## 8. Rate limits
 
 - Per-IP limits apply as for every endpoint.
-- Per client: N requests per minute, counted with `IncrementCache` the way the
+- Per client: 60 requests per minute (fixed in 4a), counted with `IncrementCache` the way the
   login lockout already counts attempts (`service/login.go`). Keys include the
   window start (`ciba:rate:<client>:<minute>`), so the counter's TTL — which
   `IncrementCache` resets on each call — cannot slide the window. Over the
@@ -579,7 +578,7 @@ stored per client in 4a (that would be a schema change); ping in 4b adds both.
 
 ## 13. Decisions
 
-Recommended by the reviews; confirm before implementation.
+All eight accepted as recommended (2026-11-30).
 
 1. **Email / phone `login_hint`: no.** Agents already hold the user's `sub`
    through delegation or an ID token; address hints would make any allowed
@@ -646,6 +645,17 @@ No storage schema changes; no new memory-store primitive. One login-UI change
 (`web/app`), with its own test.
 
 ## 15. Review log
+
+Revision 6 (implementation):
+
+- Decisions 1–8 accepted as recommended.
+- Per-client opt-in is `backchannel_token_delivery_mode` (CIBA §4's own name),
+  not a generic `grant_types` field (§3).
+- Missing SMTP is a startup warning, not a refusal; the FGA and replica
+  warnings were dropped as not applicable (§3).
+- An approval is final and redeemable through the grace period; `slow_down`
+  applies only while undecided (§4.4).
+- Per-client rate fixed at 60 requests per minute (§8).
 
 Revision 5 (checked against the text of CIBA Core 1.0, RFC 9396, RFC 8707):
 
