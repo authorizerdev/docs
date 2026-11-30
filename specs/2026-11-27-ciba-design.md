@@ -1,7 +1,8 @@
 # CIBA: human approval for agent actions
 
-**Status**: design, revision 4 (after principal-engineer, security and CTO
-reviews, a reuse pass, and a line-by-line check of every code claim; see §15). Phase 4 of the agent-readiness plan. Ships as **beta**.
+**Status**: design, revision 5 (after principal-engineer, security and CTO
+reviews, a reuse pass, a line-by-line check of every code claim, and a check
+against the text of CIBA Core 1.0, RFC 9396 and RFC 8707; see §15). Phase 4 of the agent-readiness plan. Ships as **beta**.
 Builds on RFC 8693 delegation (`AGENTIC_DELEGATION_DESIGN.md`), the consent
 screen (`2026-08-11-cimd-and-consent.md`) and FGA conditions (authorizer#945,
 released in 2.4.10).
@@ -90,7 +91,7 @@ case today.
   and an SSRF-hardened notification client.
 - Optional: approval grants a short, capped time window as a time-limited FGA
   tuple (≤ 1 hour, duration shown on the page).
-- Per-client allow-lists of `authorization_details` types.
+- Per-client allow-lists of `authorization_details` types (4a has a server-wide list), and per-type JSON Schemas.
 
 **Out**
 
@@ -110,11 +111,15 @@ case today.
 | `--ciba-max-requests-per-user` | `3` | Requests one client may make for one user per request-TTL window. |
 | `--ciba-max-requests-per-user-total` | `10` | Requests all clients together may make for one user per request-TTL window. |
 | `--ciba-step-up-max-age` | `300` (s) | The approving session must have authenticated within this many seconds, or re-authenticate (§4.3). |
+| `--ciba-authorization-details-types` | empty | The RFC 9396 `authorization_details` types this server accepts. Empty: any request carrying `authorization_details` is refused (§4.1). |
 
 Startup checks with `--enable-ciba`:
 
-- `--url` must be set; warn unless it is `https` or `localhost` (CIBA §7
-  requires TLS; links and the issuer are built from `--url`).
+- `--url` must be `https`, or `http` on a loopback host for local development;
+  otherwise refuse to start. CIBA §7: "Communication with the Backchannel
+  Authentication Endpoint MUST utilize TLS." Links and the issuer are built
+  from `--url`, so it is the right thing to check behind a TLS-terminating
+  proxy.
 - At least one channel must be able to reach users: SMTP configured, or a
   webhook registered for `user.approval_requested`. Otherwise refuse to start,
   since 4a has no in-app channel and requests could never be approved. (A
@@ -137,10 +142,25 @@ and its `grant_types` includes `urn:openid:params:grant-type:ciba`. The
 only by dynamic registration and enforced nowhere, and the admin client APIs do
 not expose it; 4a adds an additive `grant_types` field to `_create_client` /
 `_update_client` (and gRPC/REST) and enforces it for CIBA only. Dynamic and
-CIMD clients can never obtain CIBA. CIBA §7.2 recommends against shared
-secrets, so workload identity (RFC 7523 assertions from a registered trusted
-issuer) is preferred; a client-signed `private_key_jwt` against the client's
-own JWKS is not supported by Authorizer and is not added here.
+CIMD clients can never obtain CIBA.
+
+CIBA §4 makes `backchannel_token_delivery_mode` REQUIRED client metadata. 4a
+supports poll only, so adding the CIBA grant to a client registers it for
+poll; the admin APIs and dashboard say so. Ping (4b) adds the stored field.
+
+CIBA §7.2 recommends against shared secrets ("It is RECOMMENDED that Clients
+not send shared secrets in the Authentication Request"), so workload identity
+(RFC 7523 assertions from a registered trusted issuer) is preferred; a
+client-signed `private_key_jwt` against the client's own JWKS is not supported
+by Authorizer and is not added here.
+
+CIBA §7.1: "the OP MUST accept its Issuer Identifier, Token Endpoint URL, or
+Backchannel Authentication Endpoint URL" as the audience of a client
+assertion. Trusted-issuer assertions today must carry the trust row's
+`expected_aud` exactly (`client_assertion.go`). At the backchannel endpoint,
+when `expected_aud` is one of those three URLs, an assertion carrying any of
+the three is accepted. An `expected_aud` the operator set to something else is
+still required exactly.
 
 ## 4. The flow
 
@@ -191,16 +211,28 @@ Validation, in order:
    and an `aud` that contains the requesting client (CIBA §14); else
    `invalid_request`. Accepting expired hints would need a second parser that
    skips `exp` (§13, decision 7).
-6. `binding_message` is required (CIBA makes it optional): missing is
-   `invalid_request`; more than 64 characters, or any control (`Cc`) or format
+6. `binding_message` is required. CIBA §7.1 makes it OPTIONAL, so this is a
+   profile restriction (§13, decision 8): missing is `invalid_request`; more than 64 characters, or any control (`Cc`) or format
    (`Cf`: bidi overrides, zero-width) character, is `invalid_binding_message`.
-7. `authorization_details` (optional, RFC 9396): a JSON array of at most 5
-   objects, at most 4 KB in total, each with a string `type`; other values are
-   strings, numbers or booleans, one level deep, with the same character rules
-   as the binding message. Anything else is `invalid_authorization_details`.
-   4a treats them as display-and-echo only; it does not interpret types.
+7. `authorization_details` (optional, RFC 9396; §3 of it lists CIBA
+   backchannel requests as a place it is used): a JSON array of at most 5
+   objects, at most 4 KB in total. Each object's `type` must be listed in
+   `--ciba-authorization-details-types`: RFC 9396 §5 says "The AS MUST refuse
+   to process any unknown authorization details type". Every listed type has
+   the same definition in 4a: the RFC 9396 §2.2 common fields with their
+   types (`locations`, `actions`, `datatypes`, `privileges` as arrays of
+   strings; `identifier` as a string), plus other fields whose values are
+   strings, numbers, booleans or arrays of strings, one level deep. Strings
+   follow the binding message's character rules. Anything else is
+   `invalid_authorization_details`. 4a displays and echoes them; it does not
+   interpret them.
 8. `resource`: **exactly one** absolute URI that is not this server's own URL
    or a URL under it; else `invalid_target`. It becomes the token's `aud`.
+   RFC 8707 defines `resource` for the authorization and token requests only;
+   at the backchannel endpoint it is an extension parameter, which CIBA §7
+   allows ("MAY contain additional parameters defined by extension or
+   profile"). Requiring it is allowed by RFC 8707 §2.1 ("MAY require clients
+   to specify the resource(s)"), and it is part of decision 8.
 9. Caps and blocks (§8), else the fake-success path below.
 
 Response (CIBA §7.3):
@@ -219,7 +251,8 @@ Response (CIBA §7.3):
   `auth_req_id` that never becomes approvable and ends in `expired_token`.
   `unknown_user_id` (CIBA §13) is never returned, and caps never produce a
   distinct error: on an endpoint any allowed agent can call, either would be an
-  oracle. The per-client request rate (§8) is the one limit that answers
+  oracle. This departs from a SHOULD, not a MUST: CIBA §7.2 item 5 says "an
+  error should be returned". The per-client request rate (§8) is the one limit that answers
   `access_denied` (403), because it is independent of the user.
 - Caps for an unresolvable user are counted exactly like a real user's (§8).
 - Notifications are sent in the background (`asyncutil.Go`) after the response
@@ -335,8 +368,21 @@ emails and webhooks.
 | Polled faster than `interval` | `slow_down`; interval grows by 5 s for this request (CIBA §11) |
 | Expired (within the grace period, §6) | `expired_token` |
 | Denied | `access_denied` |
-| Approved, first redemption | tokens (§5); the id is then spent |
+| Approved, first redemption | tokens (§5); the id is then spent (CIBA §10.1.1) |
 | Approved, already redeemed | `invalid_grant` |
+
+The successful response is the OIDC Core §3.1.3.3 token response:
+`access_token`, `token_type`, `expires_in`, `id_token`, no `refresh_token`,
+plus:
+
+- `scope`, whenever it differs from what was requested (RFC 6749 §5.1), which
+  is the case whenever §4.1 narrowed it;
+- `authorization_details`, when the request carried them. RFC 9396 §7: "the AS
+  MUST also return the authorization_details as granted by the resource
+  owner".
+
+Poll mode needs no CIBA-specific ID token claims; `at_hash`, `rt_hash` and the
+`auth_req_id` claim are "only required in Push mode" (CIBA §10.3.1).
 
 ## 5. What an approval issues
 
@@ -481,8 +527,8 @@ With `--enable-ciba`, `/.well-known/openid-configuration` adds
 `backchannel_authentication_endpoint`,
 `backchannel_token_delivery_modes_supported: ["poll"]`,
 `backchannel_user_code_parameter_supported: false`, and the CIBA grant in
-`grant_types_supported`. `authorization_details_types_supported` is omitted
-(types are free-form in 4a). No delivery mode or notification endpoint is
+`grant_types_supported`; and, when `--ciba-authorization-details-types` is
+set, `authorization_details_types_supported` with that list (RFC 9396 §10). No delivery mode or notification endpoint is
 stored per client in 4a (that would be a schema change); ping in 4b adds both.
 
 ## 10. Audit, metrics, dashboard
@@ -557,11 +603,20 @@ Recommended by the reviews; confirm before implementation.
 6. **Rate limiting**: CIBA's limits use the existing `IncrementCache` counter
    (reuse) rather than building the general per-client limiter in 4a, which the
    CTO review suggested; the general limiter stays in phase 6.
-7. **`id_token_hint` must be unexpired.** `ParseJWTToken` rejects an expired
-   `exp`, and reusing it keeps one verification path. CIBA §14 allows a grace
-   period, which needs a second parser that verifies the signature but skips
-   `exp`. Background agents should send `login_hint` (the user id), which
-   never expires.
+7. **Expired `id_token_hint`.** CIBA §14: "an OP should, for some reasonable
+   period, accept id_token_hints with an expiration time that has passed." It
+   is a SHOULD. `ParseJWTToken` rejects an expired `exp`.
+   - *Follow it (recommended)*: a second verify path with the same keys
+     (primary, then secondary) and claim validation skipped, then `exp` no
+     more than 30 days past, `token_type` `id_token`, and the client in `aud`.
+     About 30 lines plus tests.
+   - *Unexpired only*: reuse `ParseJWTToken` as is; document the departure.
+   Background agents should send `login_hint` (the user id) either way.
+8. **Authorizer's CIBA profile requires `binding_message` and exactly one
+   `resource`.** Both are optional in the standards. Requiring them is what
+   binds the token to one action at one resource server; the cost is that a
+   generic CIBA client that sends neither is refused (`invalid_request`,
+   `invalid_target`) until it adds them. The SDK helpers always send both.
 
 ## 14. Rollout
 
@@ -591,6 +646,34 @@ No storage schema changes; no new memory-store primitive. One login-UI change
 (`web/app`), with its own test.
 
 ## 15. Review log
+
+Revision 5 (checked against the text of CIBA Core 1.0, RFC 9396, RFC 8707):
+
+- **MUST conflicts fixed**:
+  - RFC 9396 §5, unknown types MUST be refused: free-form types replaced by
+    `--ciba-authorization-details-types`, advertised as
+    `authorization_details_types_supported` (§10).
+  - RFC 9396 §2.2 common fields are string arrays; rev 4 refused arrays.
+  - RFC 9396 §7, `authorization_details` MUST be in the token response; it
+    was only in the token. `scope` added when narrowed (RFC 6749 §5.1).
+  - CIBA §7, TLS MUST: startup now refuses a non-TLS `--url` (it warned).
+  - CIBA §7.1, client assertion audience MUST: the issuer, token endpoint
+    and backchannel endpoint URLs are all accepted when `expected_aud` is one
+    of them.
+  - CIBA §4, delivery mode REQUIRED in client metadata: the CIBA grant
+    registers poll, stated in the admin APIs.
+- **SHOULD departures, stated with their reasons**: no `unknown_user_id`
+  (§7.2 item 5, enumeration); expired `id_token_hint` (§14, decision 7, now
+  recommended to follow); shared secrets still allowed for service accounts
+  (§7.2 item 1).
+- **Profile restrictions, now a decision (8)**: required `binding_message`
+  and `resource`; `resource` named as an extension parameter.
+- Verified consistent: `slow_down` (§11), `expired_token` optional for the OP
+  (§11), single redemption (§10.1.1), `access_denied` 403 for an OP policy
+  decision (§13), ignoring unrecognized parameters (§7.2), exactly one hint
+  else `invalid_request` (§7.2 item 3), poll mode needs no CIBA ID token
+  claims (§10.3.1), `authorization_details` in CIBA requests (RFC 9396 §3),
+  requiring a resource and `invalid_target` (RFC 8707 §2.1).
 
 Revision 4 (every code claim checked line by line; seven were wrong):
 
