@@ -121,6 +121,9 @@ Startup checks with `--enable-ciba`:
   Authentication Endpoint MUST utilize TLS." Links and the issuer are built
   from `--url`, so it is the right thing to check behind a TLS-terminating
   proxy.
+- Refuse to start on DynamoDB or Cassandra/ScyllaDB without `--redis-url`:
+  there the database memory store's `SetCacheNX` is an upsert, so single
+  redemption and first-decision-wins would not hold.
 - Warn when SMTP is not configured: approval links then reach users only
   through a `user.approval_requested` webhook. A warning, not a refusal, so
   startup does not depend on webhook rows in the database.
