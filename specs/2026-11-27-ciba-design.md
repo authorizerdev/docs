@@ -1,6 +1,6 @@
 # CIBA: human approval for agent actions
 
-**Status**: design, revision 6 (decisions accepted; implemented in
+**Status**: design, revision 7 (decisions accepted; implemented in
 authorizer#953 and the CIBA core PR — see §15), (after principal-engineer, security and CTO
 reviews, a reuse pass, a line-by-line check of every code claim, and a check
 against the text of CIBA Core 1.0, RFC 9396 and RFC 8707. Phase 4 of the agent-readiness plan. Ships as **beta**.
@@ -645,6 +645,29 @@ No storage schema changes; no new memory-store primitive. One login-UI change
 (`web/app`), with its own test.
 
 ## 15. Review log
+
+Revision 7 (security review of the implementation, authorizer#954):
+
+- *High*: a CIBA access token could be used as a token-exchange
+  `subject_token`, yielding a token for any resource without
+  `authorization_details` or the `ciba` claim and with a fresh lifetime.
+  Token exchange now refuses action-bound subject tokens (`ciba` or
+  `authorization_details` claim); regression test fails without the fix.
+- *Medium*: the cross-client per-user total counted requests that could
+  never be delivered, so one agent (blocked, out of org, over its own cap)
+  could silence all others. It now counts only deliverable requests; the
+  other path reads the counter so both make one round trip.
+- *Medium*: on DynamoDB and Cassandra/ScyllaDB without Redis, the memory
+  store's `SetCacheNX` is an upsert, so single redemption and first decision
+  were not atomic. `--enable-ciba` now requires `--redis-url` there (§3).
+- *Low*: the "not Authorizer" resource check now compares hosts only (scheme,
+  port and trailing dot ignored); `authorization_details` is labelled as the
+  agent's unverified description; Zl/Zp characters refused; TTLs floored at
+  1 s (0 means no expiry to Redis).
+- Noted, unchanged: mailbox-based sign-ins other than magic link (an
+  email-verification link, a password reset) satisfy step-up — documented,
+  with MFA recommended; a pre-existing logout CSRF via `id_token_hint` is
+  tracked separately.
 
 Revision 6 (implementation):
 
