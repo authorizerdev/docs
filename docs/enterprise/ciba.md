@@ -110,11 +110,11 @@ curl -s -u "$CLIENT_ID:$CLIENT_SECRET" https://auth.example.com/oauth/bc-authori
 | `scope` | Must include `openid`. Narrowed to the client's allowed scopes. `authorizer:*` scopes are refused. |
 | `login_hint` *or* `id_token_hint` | Exactly one. `login_hint` is the user's Authorizer user id. `id_token_hint` is an ID token Authorizer issued **to this client** (for example from an earlier CIBA approval), accepted up to 30 days after it expired. Email and phone hints are not supported. |
 | `binding_message` | **Required.** Up to 64 characters of plain text; shown to the user as the agent's own words. |
-| `resource` | **Required, exactly one.** The API the token is for; becomes the token's `aud`. Never Authorizer itself. |
+| `resource` | **Required, exactly one.** An absolute URI of the API the token is for; becomes the token's `aud`. A URI on Authorizer's own host and port is refused (`invalid_target`); the default ports `:80` and `:443` count as the same, and a trailing dot on the host is ignored. On `localhost`, use a different port from Authorizer's. |
 | `authorization_details` | Optional. A JSON array (≤ 5 objects, ≤ 4 KB) whose `type`s are in `--ciba-authorization-details-types`. Values are strings, numbers, booleans or arrays of strings. |
 | `requested_expiry` | Optional, seconds; may only shorten the request. |
 
-Clients authenticate as at the token endpoint: client secret, or a [workload-identity assertion](./workload-identity) (recommended — CIBA advises against shared secrets). An assertion's `aud` may be the issuer, the token endpoint or the backchannel endpoint URL.
+Clients authenticate as at the token endpoint: client secret, or a [workload-identity assertion](./workload-identity) (recommended — CIBA advises against shared secrets). At `/oauth/bc-authorize`, when the trusted issuer's expected audience is one of Authorizer's own URLs, an assertion carrying the issuer, token endpoint or backchannel endpoint URL as its `aud` is accepted (CIBA §7.1). Polling `/oauth/token` still requires the expected audience exactly, so give your assertions that audience (typically the token endpoint URL).
 
 :::note No user enumeration
 A request for a user who cannot be asked — unknown, revoked, outside the agent's organization, over a cap, or blocked — gets the same `200` response and simply never gets approved (it ends in `expired_token`). Authorizer never returns `unknown_user_id`.
@@ -132,7 +132,7 @@ curl -s -u "$CLIENT_ID:$CLIENT_SECRET" https://auth.example.com/oauth/token \
 |---|---|
 | `authorization_pending` | Not decided yet. Poll again after `interval` seconds. |
 | `slow_down` | Polled too fast. Add 5 seconds to your interval for this request. |
-| `access_denied` | The user denied. |
+| `access_denied` | The user denied, or the user was revoked after approving. |
 | `expired_token` | Nobody decided in time. Start a new request. |
 | `invalid_grant` | Unknown `auth_req_id`, another client's, or already redeemed. |
 | `200` | Approved: tokens below. Each approval can be redeemed once. |
@@ -173,7 +173,10 @@ Before acting, your API should check:
 1. signature, `iss`, `exp`, and `aud` equals **your** API's URL;
 2. `act.sub` is the agent you expect;
 3. the operation matches `authorization_details` — approving "$40 to Acme" must not authorize "$4,000 to someone else";
-4. optionally, `ciba.msg` matches the SHA-256 of the binding message you expected.
+4. optionally, `ciba.msg` matches the SHA-256 of the binding message you expected;
+5. the approval has not been used already: the token stays valid for its five minutes, so record `ciba.req` (or `jti`) until `exp` and refuse a repeat if the action must happen once.
+
+`checkApprovedAction` (authorizer-js) and `check_approved_action` (authorizer-py) implement checks 2–4 on claims you have already verified.
 
 The token has no `sid`, so it is refused by Authorizer's own APIs.
 

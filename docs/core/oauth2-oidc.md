@@ -415,7 +415,11 @@ Returns metadata so clients can auto-configure themselves.
 | `revocation_endpoint`                                 | URL for `/oauth/revoke`                                                              |
 | `end_session_endpoint`                                | URL for `/logout`                                                                    |
 | `response_types_supported`                            | `["code", "token", "id_token", "code id_token", "code token", "code id_token token", "id_token token"]` |
-| `grant_types_supported`                               | `["authorization_code", "refresh_token", "client_credentials", "implicit", "urn:ietf:params:oauth:grant-type:token-exchange"]` |
+| `grant_types_supported`                               | `["authorization_code", "refresh_token", "client_credentials", "implicit", "urn:ietf:params:oauth:grant-type:token-exchange"]`, plus `urn:openid:params:grant-type:ciba` with `--enable-ciba` |
+| `backchannel_authentication_endpoint`                 | `<url>/oauth/bc-authorize`, only with `--enable-ciba` ([CIBA](../enterprise/ciba)) |
+| `backchannel_token_delivery_modes_supported`          | `["poll"]`, only with `--enable-ciba` |
+| `backchannel_user_code_parameter_supported`           | `false`, only with `--enable-ciba` |
+| `authorization_details_types_supported`               | The `--ciba-authorization-details-types` list, only with `--enable-ciba` and when the list is set |
 | `scopes_supported`                                    | `["openid", "email", "profile", "phone", "offline_access"]`                          |
 | `response_modes_supported`                            | `["query", "fragment", "form_post", "web_message"]`                                  |
 | `code_challenge_methods_supported`                    | `["S256", "plain"]` — `["S256"]` only when `--oauth2-1-strict` is set                |

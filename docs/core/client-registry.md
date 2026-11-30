@@ -47,7 +47,7 @@ All operations require super-admin authentication (`x-authorizer-admin-secret` h
 | Operation | Type | Purpose |
 |-----------|------|---------|
 | `_create_client` | mutation | Register a service account; returns the secret **once** |
-| `_update_client` | mutation | Update `name`, `description`, `allowed_scopes`, `is_active` |
+| `_update_client` | mutation | Update `name`, `description`, `allowed_scopes`, `is_active`, `backchannel_token_delivery_mode` (`"poll"` enables [CIBA](../enterprise/ciba) for the client, `""` disables it; 2.5.0+) |
 | `_rotate_client_secret` | mutation | Invalidate the old secret, return a new one **once** |
 | `_delete_client` | mutation | Remove the client |
 | `_client` | query | Fetch one client by `id` |
