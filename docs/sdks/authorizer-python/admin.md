@@ -184,6 +184,8 @@ protocol raises a clear error early rather than emitting a 404.
 Clients created here authenticate over `/oauth/token` with the `client_credentials` and
 token-exchange grants — see [Machine-to-machine & agent delegation](./functions#oauth-rest).
 
+Since 0.5.0 clients carry `backchannel_token_delivery_mode` (`"poll"` when the client may use [CIBA](../../enterprise/ciba)), and `create_client`/`update_client` accept it. Reading it needs **server 2.5.0+**: against an older server, the client methods fail over GraphQL with *Cannot query field*. Upgrade the server, or stay on 0.4.x.
+
 | Method                 | Description                                     | grpc | rest | gql |
 | ---------------------- | ------------------------------------------------ | :--: | :--: | :-: |
 | `create_client`        | Create a client. `client_secret` is shown **once**. | ✓ | ✓ | ✓ |
@@ -267,6 +269,8 @@ only.
 
 Clients created here authenticate over `/oauth/token` with the `client_credentials` and
 token-exchange grants — see [Machine-to-machine & agent delegation](./functions#oauth-rest).
+
+Since 0.5.0 clients carry `backchannel_token_delivery_mode` (`"poll"` when the client may use [CIBA](../../enterprise/ciba)), and `create_client`/`update_client` accept it. Reading it needs **server 2.5.0+**: against an older server, the client methods fail over GraphQL with *Cannot query field*. Upgrade the server, or stay on 0.4.x.
 
 | Method                 | Description                                     | grpc | rest | gql |
 | ---------------------- | ------------------------------------------------ | :--: | :--: | :-: |
