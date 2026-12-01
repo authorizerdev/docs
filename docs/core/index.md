@@ -27,7 +27,7 @@ Authorizer exposes the same service over multiple transports, all backed by one 
 | **GraphQL** (`/graphql`) | The complete, canonical surface — all auth flows, admin operations, and FGA. | [GraphQL API](./graphql-api) |
 | **REST** (`/v1`) | Simple JSON-over-HTTP for scripts and server-to-server calls. | [REST API](./rest-api) |
 | **gRPC** (`:9091`) | Strongly-typed, high-performance binary RPC. | [gRPC API](./grpc) |
-| **MCP** (stdio) | Letting an LLM agent check permissions on a user's behalf. | [MCP Server](./mcp) |
+| **MCP** (`/mcp`) | Letting an LLM agent check permissions on a user's behalf. | [MCP Server](./mcp) |
 
 For authorization, see the [Authorization (FGA)](./authorization) model and the
 [FGA Guide](./fga-guide) cookbook.

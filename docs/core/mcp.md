@@ -19,23 +19,11 @@ permission-aware RAG pattern as the
 example (see [Real-world recipes → Permission-aware retrieval](./authorization#permission-aware-retrieval-rag--ai-agents)),
 but driven from inside the model instead of your backend.
 
-## Where it runs
+## The MCP endpoint
 
-The MCP server is part of the Authorizer server you already run: turn it on with
-`--mcp-enabled` and clients connect to `POST <url>/mcp` over Streamable HTTP, each
-with its own token.
-
-:::info The `authorizer mcp` stdio subcommand was removed in 2.5.0
-It ran a second copy of every provider (storage, memory store, embedded FGA engine) and
-served one user per process through `--mcp-bearer`, so it could not be deployed. Its
-flags `--mcp-bearer` and `--mcp-authorizer-url` went with it. To migrate, start your
-server with `--mcp-enabled` and point the MCP host at `<url>/mcp`
-(see [Connecting a client](#connecting-a-client)).
-:::
-
-## Remote MCP server
-
-Enable it on the server you already run:
+The MCP server is part of the Authorizer server you already run. There is nothing
+separate to install or start: turn it on with `--mcp-enabled` and clients connect to
+`POST <url>/mcp` over Streamable HTTP, each with its own token.
 
 ```sh
 authorizer --url https://auth.example.com --mcp-enabled  # ...your other flags
