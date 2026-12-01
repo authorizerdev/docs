@@ -19,23 +19,11 @@ permission-aware RAG pattern as the
 example (see [Real-world recipes → Permission-aware retrieval](./authorization#permission-aware-retrieval-rag--ai-agents)),
 but driven from inside the model instead of your backend.
 
-## Where it runs
+## The MCP endpoint
 
-The MCP server is part of the Authorizer server you already run: turn it on with
-`--mcp-enabled` and clients connect to `POST <url>/mcp` over Streamable HTTP, each
-with its own token.
-
-:::info The `authorizer mcp` stdio subcommand was removed in 2.5.0
-It ran a second copy of every provider (storage, memory store, embedded FGA engine) and
-served one user per process through `--mcp-bearer`, so it could not be deployed. Its
-flags `--mcp-bearer` and `--mcp-authorizer-url` went with it. To migrate, start your
-server with `--mcp-enabled` and point the MCP host at `<url>/mcp`
-(see [Connecting a client](#connecting-a-client)).
-:::
-
-## Remote MCP server
-
-Enable it on the server you already run:
+The MCP server is part of the Authorizer server you already run. There is nothing
+separate to install or start: turn it on with `--mcp-enabled` and clients connect to
+`POST <url>/mcp` over Streamable HTTP, each with its own token.
 
 ```sh
 authorizer --url https://auth.example.com --mcp-enabled  # ...your other flags
@@ -105,7 +93,7 @@ happens rather than what the specs allow.
 | --- | --- | --- |
 | **Claude Code, VS Code** — static token | **yes, verified** | Mint a token bound to `<url>/mcp` and pass it as a fixed header (below) |
 | **Claude Code** — [delegated token](#agent-delegation-rfc-8693) | **yes, verified** | Same fixed-header setup, with an RFC 8693 token bound to `<url>/mcp`. Verified on Claude Code 2.1.233: `✔ Connected`, and a `check_permissions` tool call returned the agent's own intersected answer |
-| **Claude Code** — OAuth | with `--enable-dynamic-client-registration` | Claude Code's released version predates CIMD: it reads `client_id_metadata_document_supported`, ignores it, and refuses unless a `registration_endpoint` is advertised. With DCR enabled it registers itself (verified: `POST /oauth/register` → 201, public client, loopback callback) and runs the flow |
+| **Claude Code** — OAuth | **yes, verified** with `--enable-client-id-metadata-document` | Claude Code 2.1.333 identifies itself with the CIMD client id `https://claude.ai/oauth/claude-code-client-metadata`. The full flow was verified on 2.5.0: `claude mcp login` → Authorizer sign-in → the *Authorize Claude Code* consent screen → `✔ Connected`, followed by `profile` and `check_permissions` tool calls. With neither CIMD nor DCR enabled, it reports *does not support dynamic client registration*. Older releases (2.1.226) ignored CIMD and need `--enable-dynamic-client-registration` |
 | **Claude.ai custom connector** — pasted client ID | unverified | Anthropic documents an OAuth Client ID field under *Advanced settings*; not confirmed here |
 | Any client that needs to self-register | yes | Enable `--enable-client-id-metadata-document` (preferred) or `--enable-dynamic-client-registration` (RFC 7591, for clients that predate CIMD) |
 
@@ -202,10 +190,10 @@ that the authorization server fetches and validates — no write endpoint, no ro
 growth, no schema change.
 
 **RFC 7591 DCR ships anyway, behind `--enable-dynamic-client-registration`,
-because the clients have not caught up.** Claude Code reads
-`client_id_metadata_document_supported: true` from our metadata and still
-refuses without a `registration_endpoint`. Without DCR those clients cannot
-connect at all. Enabling it does not downgrade anyone: the spec's priority order
+for clients that predate CIMD.** Older Claude Code releases (2.1.226) read
+`client_id_metadata_document_supported: true` and still refused without a
+`registration_endpoint`; current ones (2.1.333) use CIMD. Without DCR such
+older clients cannot connect at all. Enabling it does not downgrade anyone: the spec's priority order
 is pre-registered → CIMD → DCR, so a CIMD-capable client never reaches the DCR
 path.
 
