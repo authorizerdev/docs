@@ -179,6 +179,8 @@ and JS admin clients (JS supports graphql + rest only).
 
 #### OAuth clients (machine-to-machine / workload identity)
 
+Since v2.4.0 clients carry `BackchannelTokenDeliveryMode` (`"poll"` when the client may use [CIBA](../../enterprise/ciba)), and `CreateClient`/`UpdateClient` accept it. Reading it needs **server 2.5.0+**: against an older server, the client methods fail over GraphQL with *Cannot query field* (REST and gRPC are unaffected).
+
 | Method               | Description                                                                            | grpc | rest | gql |
 | -------------------- | --------------------------------------------------------------------------------------- | :--: | :--: | :-: |
 | `CreateClient`       | Provision a new machine/workload identity (service account). `client_secret` is returned **once**. | ✓ | ✓ | ✓ |
@@ -292,6 +294,8 @@ domains, err := admin.OrgDomains(&authorizer.ListOrgDomainsRequest{
 ```
 
 #### OAuth clients (machine-to-machine / workload identity)
+
+Since v2.4.0 clients carry `BackchannelTokenDeliveryMode` (`"poll"` when the client may use [CIBA](../../enterprise/ciba)), and `CreateClient`/`UpdateClient` accept it. Reading it needs **server 2.5.0+**: against an older server, the client methods fail over GraphQL with *Cannot query field* (REST and gRPC are unaffected).
 
 | Method               | Description                                                                            | grpc | rest | gql |
 | -------------------- | --------------------------------------------------------------------------------------- | :--: | :--: | :-: |

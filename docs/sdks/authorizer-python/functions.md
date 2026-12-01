@@ -178,6 +178,34 @@ data = client.graphql_query(
 `graphql_query(query: str, variables=None, headers=None) -> dict` returns the parsed
 `data` object.
 
+## Human approval (CIBA)
+
+Server-side only, Authorizer 2.5.0+. An agent's service account (registered for [CIBA](../../enterprise/ciba)) asks a user to approve one action. `request_approval` sends the request, `poll_approval` polls once (status `pending`, `slow_down`, `approved`, `denied` or `expired`), and `require_approval` does both, raising `AuthorizerError` with `.code` (`access_denied`, `expired_token`, ...) when it is not approved. The async client has the same methods.
+
+```python
+from authorizer import ApprovalRequest, AuthorizerClient, check_approved_action
+
+with AuthorizerClient(AGENT_CLIENT_ID, "https://auth.example.com") as agent:
+    tokens = agent.require_approval(ApprovalRequest(
+        client_secret=AGENT_CLIENT_SECRET,
+        scope="openid payments:write",
+        login_hint=user_id,  # or id_token_hint
+        binding_message="Pay $40 to Acme Corp",
+        resource="https://api.example.com/payments",
+        authorization_details=[{"type": "payment_initiation", "amount": 40, "currency": "USD"}],
+    ))
+
+# At the resource server, after verifying the JWT:
+check = check_approved_action(
+    claims,
+    resource="https://api.example.com/payments",
+    agent=AGENT_CLIENT_ID,
+    matches_authorization_details=lambda d: any(x.get("amount") == amount for x in d),
+)
+```
+
+The token stays valid for 5 minutes; record `claims["ciba"]["req"]` until `exp` if the action must happen once.
+
 ## Examples
 
 ### Sign up

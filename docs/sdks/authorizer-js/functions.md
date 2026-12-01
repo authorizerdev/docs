@@ -15,6 +15,7 @@ description: "Reference for @authorizerdev/authorizer-js functions: signup, logi
 - [authorize](#--authorize)
 - [browserLogin](#--browserlogin)
 - [getToken](#--gettoken)
+- [requireApproval / requestApproval / pollApproval](#--requireapproval)
 - [login](#--login)
 - [signup](#--signup)
 - [verifyEmail](#--verifyemail)
@@ -175,6 +176,41 @@ const { data, errors } = await authRef.getToken({
   client_secret: 'YOUR_CLIENT_SECRET',
 })
 ```
+
+## - `requireApproval`
+
+Server-side only, Authorizer 2.5.0+. An agent's service account (registered for [CIBA](../../enterprise/ciba)) asks a user to approve one action and waits for the answer. `requestApproval` sends the request and `pollApproval` polls once; `requireApproval` does both, polling at the server's interval and adding 5 seconds on `slow_down`.
+
+```js
+const agent = new Authorizer({ authorizerURL, redirectURL, clientID: AGENT_CLIENT_ID })
+const { data, errors } = await agent.requireApproval(
+  {
+    client_secret: AGENT_CLIENT_SECRET,
+    scope: 'openid payments:write',
+    login_hint: userID, // or id_token_hint
+    binding_message: 'Pay $40 to Acme Corp',
+    resource: 'https://api.example.com/payments',
+    authorization_details: [{ type: 'payment_initiation', amount: 40, currency: 'USD' }],
+  },
+  { signal, onRequested: () => console.log('check your email') },
+)
+// data: { access_token, id_token, expires_in, scope, authorization_details }
+// errors[0].code: access_denied | expired_token | invalid_target | ... | aborted
+```
+
+At the resource server, after verifying the JWT against `/.well-known/jwks.json`:
+
+```js
+import { checkApprovedAction } from '@authorizerdev/authorizer-js'
+
+const { ok, reason } = await checkApprovedAction(claims, {
+  resource: 'https://api.example.com/payments',
+  agent: AGENT_CLIENT_ID,
+  matchesAuthorizationDetails: (d) => d.some((x) => x.type === 'payment_initiation' && x.amount === amount),
+})
+```
+
+The token stays valid for 5 minutes; record `claims.ciba.req` until `exp` if the action must happen once.
 
 ## - `signup`
 

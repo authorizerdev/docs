@@ -11,7 +11,7 @@ Authorizer maintains a **client registry** — one authoritative table of every 
 | Kind | What it is | Grants |
 |------|------------|--------|
 | `interactive` | Human-facing login client (browser/app redirect flows). The instance's **reserved client** — seeded at boot from `--client-id` / `--client-secret` — is this kind. | `authorization_code`, `refresh_token` |
-| `service_account` | Machine/workload identity (backend services, CI jobs, AI agents). Created by admins via the admin API. | `client_credentials`, [token exchange](../enterprise/token-exchange) |
+| `service_account` | Machine/workload identity (backend services, CI jobs, AI agents). Created by admins via the admin API. | `client_credentials`, [token exchange](../enterprise/token-exchange), [CIBA](../enterprise/ciba) (opt-in per client) |
 
 `kind` is **immutable** after creation. Clients created through the admin API today are `service_account` clients; the interactive kind is currently reserved for the boot-seeded client, so existing single-client deployments keep working unchanged.
 
@@ -47,7 +47,7 @@ All operations require super-admin authentication (`x-authorizer-admin-secret` h
 | Operation | Type | Purpose |
 |-----------|------|---------|
 | `_create_client` | mutation | Register a service account; returns the secret **once** |
-| `_update_client` | mutation | Update `name`, `description`, `allowed_scopes`, `is_active` |
+| `_update_client` | mutation | Update `name`, `description`, `allowed_scopes`, `is_active`, `backchannel_token_delivery_mode` (`"poll"` enables [CIBA](../enterprise/ciba) for the client, `""` disables it; 2.5.0+) |
 | `_rotate_client_secret` | mutation | Invalidate the old secret, return a new one **once** |
 | `_delete_client` | mutation | Remove the client |
 | `_client` | query | Fetch one client by `id` |

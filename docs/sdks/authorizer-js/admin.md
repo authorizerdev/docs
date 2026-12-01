@@ -157,6 +157,8 @@ protocol returns a clear error rather than emitting a 404.
 
 #### OAuth clients (service accounts / M2M)
 
+Since 4.2.0 these return `backchannel_token_delivery_mode` (`"poll"` when the client may use [CIBA](../../enterprise/ciba)), and `createClient`/`updateClient` accept it. That field needs **server 2.5.0+**: against an older server, every client method fails over GraphQL with *Cannot query field*. Upgrade the server, or stay on 4.1.x.
+
 Registered OAuth clients used by the `client_credentials` and [RFC 8693](https://datatracker.ietf.org/doc/html/rfc8693) token-exchange grants
 (see [`getToken`](/sdks/authorizer-js/functions#--gettoken)). `client_secret` is returned
 exactly once, at creation and at rotation, and is never projected back afterwards.
@@ -260,6 +262,8 @@ Verified DNS-domain-to-organization mappings used for home-realm discovery.
 | `orgDomains`            | List an organization's verified domains (paginated).                    | ✓ | ✓ |
 
 #### OAuth clients (service accounts / M2M)
+
+Since 4.2.0 these return `backchannel_token_delivery_mode` (`"poll"` when the client may use [CIBA](../../enterprise/ciba)), and `createClient`/`updateClient` accept it. That field needs **server 2.5.0+**: against an older server, every client method fails over GraphQL with *Cannot query field*. Upgrade the server, or stay on 4.1.x.
 
 Registered OAuth clients used by the `client_credentials` and RFC 8693 token-exchange grants
 (see [`getToken`](/sdks/authorizer-js/functions#--gettoken)). `client_secret` is returned
