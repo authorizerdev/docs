@@ -19,18 +19,19 @@ permission-aware RAG pattern as the
 example (see [Real-world recipes → Permission-aware retrieval](./authorization#permission-aware-retrieval-rag--ai-agents)),
 but driven from inside the model instead of your backend.
 
-## Two ways to run it
+## Where it runs
 
-| | **Remote (`--mcp-enabled`)** | **Local (`authorizer mcp`)** |
-| --- | --- | --- |
-| Transport | Streamable HTTP at `POST <url>/mcp` | stdio subprocess |
-| Identity | per request, from the caller's own token | one process-wide `--mcp-bearer` |
-| Runs | inside the server you already run | a second process with its own DB pool |
-| Status | **use this** | deprecated, removed in 2.5.0 |
+The MCP server is part of the Authorizer server you already run: turn it on with
+`--mcp-enabled` and clients connect to `POST <url>/mcp` over Streamable HTTP, each
+with its own token.
 
-The stdio subcommand still works and still prints a deprecation notice. It cannot be
-deployed: it starts a second copy of every provider — storage, memory store, embedded
-FGA engine — and serves exactly one user for the lifetime of the process.
+:::info The `authorizer mcp` stdio subcommand was removed in 2.5.0
+It ran a second copy of every provider (storage, memory store, embedded FGA engine) and
+served one user per process through `--mcp-bearer`, so it could not be deployed. Its
+flags `--mcp-bearer` and `--mcp-authorizer-url` went with it. To migrate, start your
+server with `--mcp-enabled` and point the MCP host at `<url>/mcp`
+(see [Connecting a client](#connecting-a-client)).
+:::
 
 ## Remote MCP server
 
@@ -322,90 +323,6 @@ example, `check_permissions` accepts:
 ```
 
 The schema also lists `contextual_tuples` (per check) and `context`. They are rarely useful through MCP: a delegated (agent) token may not send either, and `context` is accepted only from a super-admin. Conditions stored on tuples, such as [time-limited grants](./fga-guide#conditions-cel--with), are still evaluated, using the server's clock.
-
-## Local stdio server (deprecated)
-
-Kept working for existing setups, with a deprecation notice on every run. Prefer
-`--mcp-enabled` above.
-
-### Running the server
-
-```bash
-authorizer mcp \
-  --client-id=YOUR_CLIENT_ID \
-  --database-type=sqlite \
-  --database-url=auth.db \
-  --url=http://localhost:8080 \
-  --jwt-type=HS256 \
-  --jwt-secret=your-jwt-secret \
-  --encryption-key=your-encryption-key \
-  --mcp-bearer="$USER_ACCESS_TOKEN"
-```
-
-With a SQLite/Postgres/MySQL/MariaDB `--database-type`, FGA reuses the main database
-automatically — no `--fga-store` flag needed (see
-[Enabling FGA](./authorization#1-enabling-fga)). Postgres- and MySQL-compatible
-variants beyond those (CockroachDB, YugabyteDB, SereneDB, libSQL, PlanetScale) are *not*
-auto-mapped and need an explicit `--fga-store`. Only pass `--fga-store` /
-`--fga-store-url` when the main database is NoSQL (MongoDB, DynamoDB, …), SQL Server, or
-you want FGA on a separate store; `--fga-store` takes one of `sqlite`,
-`postgres`, `mysql`, or `memory` — not a URI.
-
-:::warning `--mcp-authorizer-url` has no effect as of 2.4.0
-Pass `--url` with the same value instead — it is inherited from the root flag
-set and is what the token's `iss` claim is validated against.
-
-The old flag is still accepted so existing setups keep starting, but it is
-**ignored**: it only ever stamped an `x-authorizer-url` header, and `--url`
-is consulted before any header. It warns when used and goes away in 2.5.0
-with the subcommand.
-
-`--mcp-bearer` without `--url` is now refused at startup, rather than failing
-later as `Unauthenticated` on every tool call.
-:::
-
-The `mcp` command inherits the root server flags (database, JWT, client-id, `--fga-store`,
-etc.) so it can resolve identity and run the FGA engine in-process.
-
-#### MCP-specific flags
-
-| Flag                    | Description                                                                                                        | Required        |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------- |
-| `--mcp-bearer`          | Access token attached as `Authorization: Bearer <token>` on every tool call. Needed for `profile`/`*_permissions`. | for auth tools  |
-| `--url` | This server's own base URL — the value the token's `iss` claim is validated against. Inherited from the root flag set. | with `--mcp-bearer` |
-
-> Logging goes to **stderr** only — `stdout` is reserved for the MCP JSON-RPC stream, so
-> never print to it.
-
-### Connecting a host
-
-Most MCP hosts read a JSON config that declares the command to spawn. For
-**Claude Desktop** (`claude_desktop_config.json`) or **Claude Code**
-(`.mcp.json`):
-
-```json
-{
-  "mcpServers": {
-    "authorizer": {
-      "command": "authorizer",
-      "args": [
-        "mcp",
-        "--client-id", "YOUR_CLIENT_ID",
-        "--database-type", "sqlite",
-        "--database-url", "auth.db",
-        "--jwt-type", "HS256",
-        "--jwt-secret", "your-jwt-secret",
-        "--encryption-key", "your-encryption-key",
-        "--url", "https://auth.example.com",
-        "--mcp-bearer", "USER_ACCESS_TOKEN"
-      ]
-    }
-  }
-}
-```
-
-Restart the host; the `authorizer` tools (`meta`, `profile`, `check_permissions`,
-`list_permissions`) become available to the model.
 
 ## Errors
 
