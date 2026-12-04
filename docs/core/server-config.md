@@ -304,6 +304,79 @@ openssl ec -in ec-private.pem -pubout -out ec-public.pem
 To replace a key without invalidating issued tokens, follow
 [Manual key rotation](./oauth2-oidc#manual-key-rotation).
 
+### Post-quantum signing (ML-DSA)
+
+From 2.5.1, Authorizer can sign tokens with ML-DSA (FIPS 204), the
+post-quantum signature algorithm, as the JOSE algorithms `ML-DSA-44`,
+`ML-DSA-65` and `ML-DSA-87` defined by
+[RFC 9964](https://www.rfc-editor.org/rfc/rfc9964). It is opt-in: nothing
+changes unless you set `--jwt-type` to one of them. `ML-DSA-65` suits most
+deployments; NSA's CNSA 2.0 suite specifies `ML-DSA-87`.
+
+```bash
+# The private key must be in seed-only form (commands tested with OpenSSL 4.1)
+openssl genpkey -algorithm ML-DSA-65 -provparam ml-dsa.output_formats=seed-only -out mldsa-private.pem
+openssl pkey -in mldsa-private.pem -pubout -out mldsa-public.pem
+
+./authorizer \
+  --jwt-type=ML-DSA-65 \
+  --jwt-private-key="$(cat mldsa-private.pem)" \
+  --jwt-public-key="$(cat mldsa-public.pem)" \
+  --encryption-key=your-encryption-key
+```
+
+OpenSSL writes ML-DSA private keys with both the seed and the expanded key by
+default, and Authorizer refuses to start with that form. Convert such a key with
+`openssl pkey -in old.pem -provparam ml-dsa.output_formats=seed-only -out mldsa-private.pem`.
+Authorizer also refuses to start if the two keys do not match or are for a
+different parameter set than `--jwt-type`.
+
+**Before you switch, check who verifies your tokens:**
+
+- **Services that verify tokens themselves** from `/.well-known/jwks.json` (API
+  gateways, JWT libraries) need RFC 9964 support: the JWKS entry has key type
+  `AKP`. Many libraries do not support it yet.
+- **Services that ask Authorizer** (`/userinfo`, `/oauth/introspect`, the
+  `validate_jwt_token` and `validate_session` queries, the SDKs that call them)
+  work unchanged.
+- **Back-channel logout receivers** get a `logout_token` signed with ML-DSA too.
+- **`at_hash` and `c_hash`** use SHAKE256, as the
+  [OpenID token hash guide](https://openid.net/specs/openid-connect-token-hash-algorithms-1_0.html)
+  specifies for ML-DSA.
+
+**Tokens are larger.** ML-DSA signatures are 2,420 to 4,627 bytes, so each token grows:
+
+| `--jwt-type` | Access token, about |
+|---|---|
+| `RS256` (RSA-3072) | 1 KB |
+| `ML-DSA-44` | 3.8 KB |
+| `ML-DSA-65` | 5 KB |
+| `ML-DSA-87` | 6.8 KB |
+
+Tokens never go into cookies, but they do go into `Authorization` headers and,
+in implicit and hybrid flows, redirect URLs. Some proxies limit a header line to
+8 KB by default (for example nginx's `large_client_header_buffers`), so check
+yours, especially with `ML-DSA-87`. The authorization code flow keeps tokens out
+of URLs.
+
+**Moving an existing deployment** works like any key change, with
+[Manual key rotation](./oauth2-oidc#manual-key-rotation): add the ML-DSA key as
+`--jwt-secondary-*` first, which publishes it in the JWKS without signing with
+it, so you can check that every verifier still accepts your current tokens with
+the `AKP` key present. Then make it the primary.
+
+**Rolling back to 2.5.0 or earlier:** those releases do not know ML-DSA. They
+start with an ML-DSA `--jwt-type`, but every login fails. Make your RSA or ECDSA
+key the primary again first; tokens already signed with ML-DSA then stop
+working, and their users sign in again.
+
+**Not covered:** SAML assertions stay RSA-signed, as there is no ML-DSA
+standard for XML signatures yet. Key exchange is a separate matter: TLS that
+Authorizer terminates itself (gRPC with `--grpc-tls-cert`) and its outbound
+HTTPS calls already use Go's hybrid post-quantum `X25519MLKEM768` key exchange
+when the peer supports it. TLS terminated by your proxy or load balancer
+depends on that proxy.
+
 Additional flags:
 
 - **`--custom-access-token-script`**: path/string for custom token augmentation logic (advanced use only).

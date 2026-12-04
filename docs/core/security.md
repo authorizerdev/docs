@@ -778,7 +778,8 @@ warnings.
 
 None of these algorithms resists a large quantum computer, at any key size.
 Larger keys protect against classical attacks for longer; they are not
-post-quantum.
+post-quantum. For post-quantum token signatures, 2.5.1 adds ML-DSA (opt-in);
+see [Post-quantum signing (ML-DSA)](./server-config#post-quantum-signing-ml-dsa).
 
 ---
 

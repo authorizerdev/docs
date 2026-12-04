@@ -877,7 +877,7 @@ Revokes a refresh token. Per RFC 7009 §2.2, returns HTTP 200 even for invalid o
 **Endpoint:** `GET /.well-known/jwks.json`
 **Spec:** [RFC 7517](https://www.rfc-editor.org/rfc/rfc7517)
 
-Public signing keys for JWT verification. Supports RSA (`RS256/384/512`), ECDSA (`ES256/384/512`), and HMAC. **HMAC secrets are never exposed** — the array is empty in HMAC-only configurations.
+Public signing keys for JWT verification. Supports RSA (`RS256/384/512`), ECDSA (`ES256/384/512`), ML-DSA (`ML-DSA-44/65/87`, key type `AKP` per [RFC 9964](https://www.rfc-editor.org/rfc/rfc9964), from 2.5.1), and HMAC. **HMAC secrets are never exposed** — the array is empty in HMAC-only configurations.
 
 ```json
 {
@@ -894,7 +894,7 @@ Public signing keys for JWT verification. Supports RSA (`RS256/384/512`), ECDSA 
 }
 ```
 
-Each key's `kid` is its [RFC 7638](https://www.rfc-editor.org/rfc/rfc7638) JWK thumbprint (SHA-256, base64url), and every RSA/ECDSA token Authorizer signs carries the same value in its `kid` header. Verifiers that select the key by `kid` — API gateways, SurrealDB's `DEFINE ACCESS ... WITH JWT URL`, most JWT libraries — therefore find it directly. HMAC tokens carry no `kid`, because their key is never published.
+Each key's `kid` is its [RFC 7638](https://www.rfc-editor.org/rfc/rfc7638) JWK thumbprint (SHA-256, base64url), and every RSA, ECDSA and ML-DSA token Authorizer signs carries the same value in its `kid` header. For an ML-DSA key the thumbprint covers `alg`, `kty` and `pub`, as RFC 9964 specifies. Verifiers that select the key by `kid` — API gateways, SurrealDB's `DEFINE ACCESS ... WITH JWT URL`, most JWT libraries — therefore find it directly. HMAC tokens carry no `kid`, because their key is never published.
 
 Verify tokens against this endpoint rather than a copy of it: the `kid` is derived from the key, so it changes whenever the key does.
 
