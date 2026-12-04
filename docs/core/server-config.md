@@ -292,13 +292,13 @@ the server logs a warning for each at start-up. See
 [Signing key strength](./security#signing-key-strength).
 
 ```bash
-# RSA-3072
-openssl genrsa -out private.pem 3072
-openssl rsa -in private.pem -pubout -out public.pem
+# RSA-3072 (use with --jwt-type=RS256, RS384 or RS512)
+openssl genrsa -out rsa-private.pem 3072
+openssl rsa -in rsa-private.pem -pubout -out rsa-public.pem
 
 # ECDSA P-384 (use with --jwt-type=ES384)
-openssl ecparam -name secp384r1 -genkey -noout -out private.pem
-openssl ec -in private.pem -pubout -out public.pem
+openssl ecparam -name secp384r1 -genkey -noout -out ec-private.pem
+openssl ec -in ec-private.pem -pubout -out ec-public.pem
 ```
 
 To replace a key without invalidating issued tokens, follow
