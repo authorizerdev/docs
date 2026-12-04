@@ -904,22 +904,64 @@ Before v2.4.8 tokens had no `kid` header, and the JWKS used your client ID as th
 
 #### Manual key rotation
 
-Authorizer supports a zero-downtime manual key-rotation workflow via four optional secondary-key flags:
+**You don't need a secondary key to change keys.** Change the `--jwt-*` flags
+and restart. Every token signed with the old key then stops verifying: users
+sign in again, and anyone with a pending verification, magic-link or
+password-reset link (valid for 30 minutes) requests a new one. If that is
+acceptable, stop here.
 
-- `--jwt-secondary-type`
-- `--jwt-secondary-secret`
-- `--jwt-secondary-private-key`
-- `--jwt-secondary-public-key`
+**Use a secondary key when changing keys must not sign anyone out**, for
+example:
 
-When a secondary key is configured, JWKS publishes **both** public keys, each under its own thumbprint `kid`. The signing path always uses the primary key; verification tries the primary first and falls back to the secondary. Because a key's `kid` comes from the key itself, it stays the same when the key moves from primary to secondary, so verifiers that select keys by `kid` keep accepting outstanding tokens through the swap in step 3.
+- routine rotation of an RSA or ECDSA key, or replacing a key the start-up
+  log reports as weak ([Signing key strength](./security#signing-key-strength));
+- moving to another algorithm, such as `HS256` → `RS256` or `RS256` →
+  `ML-DSA-65`;
+- services that verify tokens from `/.well-known/jwks.json` and cache it (API
+  gateways, JWT libraries), which reject tokens signed with a key they have
+  not fetched yet.
 
-**Rotation workflow:**
+**Don't use it after a key leaks.** Keeping a leaked key as the secondary
+keeps accepting tokens that anyone holding it can sign. Replace the key and
+let users sign in again.
 
-1. Operator adds a new key as `--jwt-secondary-*` and restarts
-2. JWKS now publishes both keys; both can verify existing tokens
-3. Operator swaps: new key becomes primary (`--jwt-*`), old key becomes secondary (`--jwt-secondary-*`), restart
-4. Outstanding tokens signed by the now-secondary key keep working
-5. After all outstanding tokens expire, operator removes the `--jwt-secondary-*` flags and restarts
+**What it does.** New tokens are always signed with the primary key. When a
+token fails verification with the primary, Authorizer tries the secondary.
+This applies to every token Authorizer checks: access, ID and refresh tokens;
+email verification, magic-link and password-reset tokens; and `id_token_hint`
+(logout, CIBA). An RSA, ECDSA or ML-DSA secondary is also published in the
+JWKS, under its own `kid`. An HMAC secondary is never published.
+
+| Flag | Set it to |
+|---|---|
+| `--jwt-secondary-type` | The algorithm of the second key, such as `RS256` or `HS256` |
+| `--jwt-secondary-public-key` | Its public key (RSA, ECDSA, ML-DSA) |
+| `--jwt-secondary-secret` | Its secret (HMAC). Required for an HMAC secondary |
+| `--jwt-secondary-private-key` | Not used. Leave it unset |
+
+There is one secondary, so one rotation at a time.
+
+**Rotating without signing anyone out:**
+
+1. **Generate the new key** ([JWT configuration](./server-config#5-jwt-configuration)).
+2. **Publish it first.** Keep the current key as primary, add the new key as
+   `--jwt-secondary-*`, and restart. The JWKS now lists both, and nothing is
+   signed with the new key yet. Wait until every service that caches your
+   JWKS has fetched it again. Skip this step if the new key is HMAC (never
+   published) or if nothing verifies your tokens from the JWKS.
+3. **Swap.** Make the new key the primary (`--jwt-type`, `--jwt-private-key`
+   and `--jwt-public-key`, or `--jwt-secret`) and the old key the secondary,
+   then restart. New tokens use the new key, and tokens signed with the old
+   key keep working.
+4. **Wait for the old key's tokens to expire.** With default settings this
+   takes about 30 days: refresh tokens last 30 days (`--refresh-token-expires-in`),
+   and CIBA accepts an expired `id_token_hint` for up to 30 days. A user who
+   signs in or refreshes in the meantime gets tokens signed with the new key.
+5. **Remove the `--jwt-secondary-*` flags** and restart. Any token still signed
+   with the old key stops working, and its user signs in again.
+
+To undo step 3, swap the keys back: the old key as primary, the new key as
+secondary. Tokens issued in between keep working.
 
 Automated time-based rotation is a future roadmap item.
 
