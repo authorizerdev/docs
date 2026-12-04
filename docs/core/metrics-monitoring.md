@@ -99,6 +99,7 @@ The `protocol` label on `authorizer_api_operations_total` is one of `graphql`, `
 |--------|------|--------|-------------|
 | `authorizer_security_events_total` | Counter | `event`, `reason` | Security-sensitive events for alerting |
 | `authorizer_client_id_header_missing_total` | Counter | — | Requests with no `X-Authorizer-Client-ID` header (allowed for some routes) |
+| `authorizer_weak_signature_verifications_total` | Counter | `surface`, `alg` | Client assertions from trusted issuers (`surface="client_assertion"`) and ID tokens from OIDC SSO connections (`surface="sso_id_token"`) accepted with a key below current guidance: RSA under 3072 bits or P-256. Rejected tokens are not counted. Added in 2.5.1. See [Signing key strength](./security#signing-key-strength) |
 
 **Security event examples:**
 
