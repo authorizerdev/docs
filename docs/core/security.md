@@ -772,7 +772,7 @@ warnings.
   with a weak key, the counter
   `authorizer_weak_signature_verifications_total{surface, alg}` goes up, and
   one warning is logged per issuer or connection and key size per server
-  process. Rejected tokens are not counted. The key belongs to the issuer, so
+  process. Tokens that fail verification are not counted. The key belongs to the issuer, so
   ask its owner to rotate. SAML SSO connections and social login providers are
   not checked.
 
@@ -795,10 +795,16 @@ A dummy bcrypt comparison runs on the user-not-found and other early-exit
 paths so request latency matches the real password verification path.
 Without this, an attacker can distinguish "no such user" from "wrong
 password" by measuring response time. Signup does the same when the email
-or phone number is already registered. Two cases still answer differently,
-by their response rather than their timing: an account locked after too many
-failed attempts, and an unverified email address when the email service is
-on (login sends a new verification code).
+or phone number is already registered. Some cases still answer differently,
+by their response rather than their timing:
+
+- Login: an account locked after too many failed attempts, and an unverified
+  email address when the email service is on (login sends a new verification
+  code).
+- Signup: a registered address gets the same response as a new one only for
+  email signup with `--enable-email-verification`. Phone signup, and email
+  signup without verification, answer a registered address with an error,
+  because a new one is signed in straight away.
 
 :::info Fixed in 2.5.1
 From 2.4.0 new password hashes use bcrypt cost 12, but the dummy comparison

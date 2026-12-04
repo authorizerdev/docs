@@ -331,6 +331,13 @@ default, and Authorizer refuses to start with that form. Convert such a key with
 Authorizer also refuses to start if the two keys do not match or are for a
 different parameter set than `--jwt-type`.
 
+**Not available with DynamoDB.** With `--database-type=dynamodb`, Authorizer
+refuses to start with an ML-DSA `--jwt-type`: DynamoDB stores verification
+tokens (signup verification, magic links, password reset) under an index key
+limited to 2048 bytes, and every ML-DSA token is larger. Every other database
+type accepts tokens of this size. An ML-DSA `--jwt-secondary-type` is
+allowed, since the secondary only verifies.
+
 **Before you switch, check who verifies your tokens:**
 
 - **Services that verify tokens themselves** from `/.well-known/jwks.json` (API
@@ -353,8 +360,9 @@ different parameter set than `--jwt-type`.
 | `ML-DSA-65` | 5 KB |
 | `ML-DSA-87` | 6.8 KB |
 
-Tokens never go into cookies, but they do go into `Authorization` headers and,
-in implicit and hybrid flows, redirect URLs. Some proxies limit a header line to
+Tokens never go into cookies, but they do go into `Authorization` headers,
+the links in verification, magic-link and password-reset emails, and, in
+implicit and hybrid flows, redirect URLs. Some proxies limit a header line to
 8 KB by default (for example nginx's `large_client_header_buffers`), so check
 yours, especially with `ML-DSA-87`. The authorization code flow keeps tokens out
 of URLs.
