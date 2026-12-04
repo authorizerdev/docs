@@ -286,6 +286,24 @@ Or for asymmetric keys:
   --encryption-key=your-encryption-key
 ```
 
+For an asymmetric key, use RSA of **3072 bits or more** (`RS256`, `RS384`,
+`RS512`) or **`ES384`**. 2048-bit RSA and `ES256` keep working, but from 2.5.1
+the server logs a warning for each at start-up. See
+[Signing key strength](./security#signing-key-strength).
+
+```bash
+# RSA-3072
+openssl genrsa -out private.pem 3072
+openssl rsa -in private.pem -pubout -out public.pem
+
+# ECDSA P-384 (use with --jwt-type=ES384)
+openssl ecparam -name secp384r1 -genkey -noout -out private.pem
+openssl ec -in private.pem -pubout -out public.pem
+```
+
+To replace a key without invalidating issued tokens, follow
+[Manual key rotation](./oauth2-oidc#manual-key-rotation).
+
 Additional flags:
 
 - **`--custom-access-token-script`**: path/string for custom token augmentation logic (advanced use only).
