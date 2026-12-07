@@ -175,7 +175,7 @@ API — the token's `scope` claim, enforced per operation.
 |---|---|
 | `check_permissions`, `list_permissions` | `openid` |
 | `profile`, `meta` | `openid` |
-| `update_profile` | `authorizer:profile:write` |
+| `update_profile` | `authorizer:profile:write` (descriptive fields only; see below) |
 | `deactivate_account` | `authorizer:account:delete` |
 | anything else | **denied** — see below |
 
@@ -192,6 +192,14 @@ one takes *both* parties:
 
 Neither can widen an agent alone. A refusal is `insufficient_scope`
 ([RFC 6750 §3.1](https://www.rfc-editor.org/rfc/rfc6750#section-3.1)).
+
+`authorizer:profile:write` never covers credentials. A delegated token can edit
+descriptive fields (name, nickname, picture, gender, birthdate, `app_data`), but
+`update_profile` refuses a password, email, phone number or MFA change from it
+with `PERMISSION_DENIED`, whatever scope it holds. Each of those would let the
+agent sign in as the user, or move the address that account recovery uses, so
+only the user's own token can change them. This applies from 2.5.1
+([GHSA-x74r-v2fv-4cg6](https://github.com/authorizerdev/authorizer/security/advisories/GHSA-x74r-v2fv-4cg6)).
 
 :::note Fail closed by default
 Any operation not in that table is **denied to delegated callers**, whatever
