@@ -60,6 +60,7 @@ All deployments require these flags with sample values:
 | Koyeb | [Koyeb](./koyeb) |
 | EasyPanel | [EasyPanel](./easypanel) |
 | Alibaba Cloud | [Alibaba Cloud](./alibaba-cloud) |
+| Dockhold | [Dockhold](./dockhold) |
 
 ## Reference
 

@@ -67,6 +67,7 @@ const sidebars: SidebarsConfig = {
         'deployment/koyeb',
         'deployment/easypanel',
         'deployment/alibaba-cloud',
+        'deployment/dockhold',
       ],
     },
     {
