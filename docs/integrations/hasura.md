@@ -8,7 +8,7 @@ description: "Secure a Hasura GraphQL API with Authorizer: configure JWT claims 
 
 In this section you will learn how to integrate [Authorizer](https://authorizer.dev) with your Hasura instance and have authorized GraphQL API ready for your application.
 
-### Step 1: Deploy Authorizer Instance
+## Step 1: Deploy Authorizer Instance
 
 To integrate Authorizer with Hasura, you will need an Authorizer instance deployed on your infrastructure or 3rd party cloud services. You can deploy authorizer instance using following one click deployment options:
 
@@ -35,7 +35,7 @@ You can also deploy Authorizer instance using
 
 In case of Hasura, we need to have database type as `postgres` / `mysql` or the one that is supported by Hasura and connect that database with Authorizer instance via Database Environment Variables.
 
-### Step 2: Configure Authorizer instance
+## Step 2: Configure Authorizer instance
 
 Configure your Authorizer instance using CLI flags at startup. In v2, all configuration is passed via CLI flags (no dashboard-based env configuration). For example:
 
@@ -58,12 +58,12 @@ Configure your Authorizer instance using CLI flags at startup. In v2, all config
 
 See [Server Configuration](/core/server-config) for all available flags including social logins, SMTP, roles, and more.
 
-### Step 3: Setup Hasura Instance
+## Step 3: Setup Hasura Instance
 
 - Signup on https://cloud.hasura.io/
 - Create a project
 
-### Step 4: Configure Database with Hasura Instance
+## Step 4: Configure Database with Hasura Instance
 
 - Open the dashboard of Hasura cloud and navigate to your project
 - Click on `Launch Console` on top right corner

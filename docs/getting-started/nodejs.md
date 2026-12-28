@@ -9,7 +9,7 @@ description: "Protect a Node.js or Express API with Authorizer. Verify access to
 
 This guide protects an Express endpoint with Authorizer access tokens. There are two ways to check a token:
 
-| | Verify with JWKS | Validate with the SDK |
+| Question | Verify with JWKS | Validate with the SDK |
 | --- | --- | --- |
 | How | Checks the signature in your process | Asks the Authorizer server |
 | Network call per request | No, the keys are cached | Yes |

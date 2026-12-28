@@ -745,7 +745,7 @@ above is enough — the interesting part is *where* you call FGA relative to ran
 
 **Two enforcement strategies:**
 
-| | Post-filter | Pre-filter |
+| Question | Post-filter | Pre-filter |
 | --- | --- | --- |
 | How | Rank the whole corpus, then batch `check_permissions` on the top-k candidates | `list_permissions` first, filter the corpus, **then** rank |
 | Cost | One batched check per query, scoped to candidates only | One list call; grows with the caller's grant count |

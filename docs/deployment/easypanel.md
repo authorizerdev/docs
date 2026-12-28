@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: EasyPanel
-description: "Deploy Authorizer on your own server with EasyPanel."
+description: "Deploy Authorizer, the open-source auth server, on your own machine with EasyPanel."
 ---
 
 # Deploy on EasyPanel

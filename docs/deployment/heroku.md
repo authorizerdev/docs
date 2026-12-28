@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Heroku
-description: "Deploy Authorizer with PostgreSQL on Heroku."
+description: "Deploy Authorizer, the open-source auth server, on Heroku with a PostgreSQL database."
 ---
 
 # Deploy on Heroku

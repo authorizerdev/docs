@@ -1,18 +1,18 @@
 /* Shares its palette and type with authorizer.dev. */
-@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
-  --ifm-color-primary: #1f4dff;
-  --ifm-color-primary-dark: #0535ff;
-  --ifm-color-primary-darker: #002df5;
-  --ifm-color-primary-darkest: #0025ca;
-  --ifm-color-primary-light: #3965ff;
-  --ifm-color-primary-lighter: #4771ff;
-  --ifm-color-primary-lightest: #7090ff;
-  --ifm-font-family-base: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ifm-color-primary: #1240ff;
+  --ifm-color-primary-dark: #0033fa;
+  --ifm-color-primary-darker: #0030ec;
+  --ifm-color-primary-darkest: #0028c2;
+  --ifm-color-primary-light: #2f57ff;
+  --ifm-color-primary-lighter: #3d63ff;
+  --ifm-color-primary-lightest: #6884ff;
+  --ifm-font-family-base: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --ifm-heading-color: #0f172a;
-  --ifm-font-color-base: #334155;
+  --ifm-heading-color: #06113d;
+  --ifm-font-color-base: #2c3353;
   --ifm-heading-line-height: 1.2;
   --ifm-h1-font-size: 2.5rem;
   --ifm-h2-font-size: 1.625rem;
@@ -23,7 +23,7 @@
   --ifm-toc-border-color: #e2e8f0;
   --ifm-table-stripe-background: transparent;
   --ifm-table-border-color: #e2e8f0;
-  --docusaurus-highlighted-code-line-bg: rgba(37, 99, 235, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(18, 64, 255, 0.1);
   --card-border: #e2e8f0;
 }
 
@@ -68,6 +68,17 @@ code {
   border-top: 1px solid var(--ifm-toc-border-color);
 }
 
+/* Links in running text are underlined, so colour is not the only cue. */
+.markdown :is(p, li, td, dd) a:not(.card-list a) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
 /* A Markdown list of "[**Title**](link) description" shown as link cards. */
 .card-list ul {
   display: grid;
@@ -104,4 +115,9 @@ code {
   content: '';
   position: absolute;
   inset: 0;
+}
+
+/* Mermaid's dark theme labels arrows at 4.43:1; AA needs 4.5:1. */
+[data-theme='dark'] .docusaurus-mermaid-container .edgeLabel p {
+  color: #f8fafc;
 }

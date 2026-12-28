@@ -1,7 +1,24 @@
-import {themes as prismThemes} from 'prism-react-renderer';
+import {themes as prismThemes, type PrismTheme} from 'prism-react-renderer';
 import {readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import type {Config, Plugin} from '@docusaurus/types';
+
+// Code token colours that miss WCAG AA (4.5:1) in the GitHub and Dracula themes.
+const AA_COLORS: Record<string, string> = {
+  '#999988': '#5c6279',
+  '#e3116c': '#b80d57',
+  '#36acaa': '#0b6e6c',
+  '#00a4db': '#00698c',
+  '#d73a49': '#b62334',
+  'rgb(98, 114, 164)': '#9aa6cc',
+};
+const readable = (theme: PrismTheme): PrismTheme => ({
+  ...theme,
+  styles: theme.styles.map((s) => ({
+    ...s,
+    style: {...s.style, color: AA_COLORS[s.style.color?.toLowerCase() ?? ''] ?? s.style.color},
+  })),
+});
 import type * as Preset from '@docusaurus/preset-classic';
 
 const SITE_URL = 'https://docs.authorizer.dev';
@@ -385,8 +402,8 @@ const config: Config = {
       copyright: `Copyright \u00a9 ${new Date().getFullYear()} Authorizer. Apache-2.0.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: readable(prismThemes.github),
+      darkTheme: readable(prismThemes.dracula),
       additionalLanguages: ['go', 'bash', 'graphql', 'yaml', 'toml', 'dart', 'python', 'json'],
     },
   } satisfies Preset.ThemeConfig,
