@@ -15,7 +15,7 @@ This guide protects an Express endpoint with Authorizer access tokens. There are
 | Network call per request | No, the keys are cached | Yes |
 | Needs `RS256` or `ES256` | Yes | No |
 
-You need Docker and Node.js 20 or later.
+You need Docker and Node.js 22 or later.
 
 ## 1. Start Authorizer
 

@@ -9,7 +9,7 @@ description: "Add login, signup, social sign-in and MFA to a React app with Auth
 
 This guide adds login, sign-up, logout and a persistent session to a React app. It uses `@authorizerdev/authorizer-react`, whose `<Authorizer />` component renders every login method your server has enabled.
 
-You need Docker and Node.js 20 or later.
+You need Docker and Node.js 22 or later.
 
 ## 1. Start Authorizer
 

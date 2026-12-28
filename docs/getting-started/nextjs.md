@@ -9,7 +9,7 @@ description: "Add self-hosted authentication to a Next.js App Router project wit
 
 This guide adds login to a Next.js App Router project and protects a route handler by verifying the access token against Authorizer's public keys. It was tested with Next.js 16.
 
-You need Docker and Node.js 20 or later.
+You need Docker and Node.js 22 or later.
 
 ## 1. Start Authorizer
 

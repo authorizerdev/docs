@@ -2,13 +2,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
-  --ifm-color-primary: #2563eb;
-  --ifm-color-primary-dark: #1d58d8;
-  --ifm-color-primary-darker: #1b53cc;
-  --ifm-color-primary-darkest: #1644a8;
-  --ifm-color-primary-light: #4075ed;
-  --ifm-color-primary-lighter: #4d7fee;
-  --ifm-color-primary-lightest: #769cf2;
+  --ifm-color-primary: #1f4dff;
+  --ifm-color-primary-dark: #0535ff;
+  --ifm-color-primary-darker: #002df5;
+  --ifm-color-primary-darkest: #0025ca;
+  --ifm-color-primary-light: #3965ff;
+  --ifm-color-primary-lighter: #4771ff;
+  --ifm-color-primary-lightest: #7090ff;
   --ifm-font-family-base: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --ifm-heading-color: #0f172a;
