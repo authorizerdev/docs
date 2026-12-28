@@ -85,6 +85,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'migration/v1-to-v2',
         'migration/v2.5.2-to-v2.5.3',
+        'migration/v2.5.3-to-v2.5.4',
       ],
     },
     'contributing',
