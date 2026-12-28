@@ -105,6 +105,7 @@ docker run -p 8080:8080 \
   --database-type=sqlite \
   --database-url=/authorizer/data/data.db \
   --url=http://localhost:8080 \
+  --allowed-origins=http://localhost:8080,http://localhost:3000,http://localhost:5173 \
   --client-id=123456 \
   --client-secret=secret \
   --admin-secret=admin \
@@ -113,7 +114,7 @@ docker run -p 8080:8080 \
   --encryption-key=test-encryption-key
 ```
 
-Open `http://localhost:8080/app` (login) and `http://localhost:8080/dashboard` (admin secret `admin`). The `authorizer_data` volume keeps the SQLite database across restarts. `--url` is required. An app on another origin, such as a dev server on `http://localhost:3000`, also needs `--allowed-origins=http://localhost:8080,http://localhost:3000`. These values are placeholders for local use only.
+Open `http://localhost:8080/app` (login) and `http://localhost:8080/dashboard` (admin secret `admin`). The `authorizer_data` volume keeps the SQLite database across restarts. `--url` is required. `--allowed-origins` lists the addresses that may log in from a browser: the server itself, plus the default Next.js (3000) and Vite (5173) dev servers. Add your own if it differs. These values are placeholders for local use only.
 
 With PostgreSQL:
 
