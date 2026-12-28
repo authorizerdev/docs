@@ -558,6 +558,21 @@ counted in the `authorizer_graphql_limit_rejections_total` [Prometheus](https://
 metric, labelled by limit kind. See
 [GraphQL hardening](./security#graphql-hardening) for details.
 
+### Audit logs
+
+New in 2.5.4:
+
+```bash
+./authorizer \
+  --audit-log-retention-period=8760h \
+  --audit-log-cleanup-interval=24h \
+  --audit-agent-reads=true
+```
+
+- **`--audit-log-retention-period`** (default `8760h`, one year): how long audit logs are kept. A background cleanup deletes older entries, and they can only come back from a backup. `0` keeps them forever. Set it before you [upgrade from 2.5.3](../migration/v2.5.3-to-v2.5.4.md#1-decide-how-long-to-keep-audit-logs) if you need more than a year.
+- **`--audit-log-cleanup-interval`** (default `24h`): how often the cleanup runs. The first run is at startup.
+- **`--audit-agent-reads`** (default `true`): write an entry for successful read-only calls that agents make with a delegated token. Set it to `false` if agents check permissions at a high rate. Refused, failed and mutating calls, and denied permission checks, are always written.
+
 ### Authorization (FGA)
 
 ```bash
