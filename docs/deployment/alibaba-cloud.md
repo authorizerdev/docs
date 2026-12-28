@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
 title: Alibaba Cloud
-description: "Deploy Authorizer on Alibaba Cloud with Compute Nest in a few clicks."
+description: "Deploy Authorizer, the open-source auth server, on Alibaba Cloud with Compute Nest."
 ---
 
 # Deploy on Alibaba Cloud

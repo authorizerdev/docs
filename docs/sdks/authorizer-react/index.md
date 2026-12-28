@@ -1,10 +1,11 @@
 ---
 sidebar_position: 1
-title: Getting Started
+title: "React SDK"
+sidebar_label: "Getting Started"
 description: "Add authentication to a React app with @authorizerdev/authorizer-react: install, configure AuthorizerProvider and render a working login in minutes."
 ---
 
-# Getting Started
+# React SDK
 
 Authorizer React SDK allows you to implement authentication in your [React](https://reactjs.org/) application quickly. It also allows you to access the user profile.
 

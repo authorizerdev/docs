@@ -9,6 +9,11 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         'getting-started/index',
+        'getting-started/react',
+        'getting-started/nextjs',
+        'getting-started/nodejs',
+        'getting-started/go',
+        'getting-started/python',
       ],
     },
     {
@@ -88,6 +93,7 @@ const sidebars: SidebarsConfig = {
         'migration/v2.5.3-to-v2.5.4',
       ],
     },
+    'faq',
     'contributing',
   ],
   sdksSidebar: [

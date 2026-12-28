@@ -1,10 +1,11 @@
 ---
 sidebar_position: 1
-title: Getting Started
+title: "Python SDK"
+sidebar_label: "Getting Started"
 description: "Get started with authorizer-py, the official Python SDK for Authorizer with sync and async clients, type hints and FGA helpers."
 ---
 
-# Getting Started
+# Python SDK
 
 [`authorizer-py`](https://pypi.org/project/authorizer-py/) is the official Python SDK for
 the [Authorizer](https://authorizer.dev) API. It ships **both a synchronous and an
@@ -55,14 +56,7 @@ Note the `--client-id` value — you will need it in the SDK configuration below
 pip install authorizer-py
 ```
 
-:::warning Use the 0.3.0 pre-release with server 2.4.0
-
-The latest stable release on PyPI is `0.2.0`, which predates server 2.4.0: it lacks
-`skip_mfa_setup` and still sends the old `PaginatedRequest` GraphQL type for paginated
-admin queries (renamed to `PaginationRequest` in 2.4.0). Install with `--pre` to pick up
-the `0.3.0` pre-release until it goes stable.
-
-:::
+Use `0.3.0` or later with server 2.4.0 and later. Older releases lack `skip_mfa_setup` and send a renamed pagination type.
 
 The import name is `authorizer`:
 

@@ -1,15 +1,74 @@
-import {themes as prismThemes} from 'prism-react-renderer';
-import type {Config} from '@docusaurus/types';
+import {themes as prismThemes, type PrismTheme} from 'prism-react-renderer';
+import {readFile, writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import type {Config, Plugin} from '@docusaurus/types';
+
+// Code token colours that miss WCAG AA (4.5:1) in the GitHub and Dracula themes.
+const AA_COLORS: Record<string, string> = {
+  '#999988': '#5c6279',
+  '#e3116c': '#b80d57',
+  '#36acaa': '#0b6e6c',
+  '#00a4db': '#00698c',
+  '#d73a49': '#b62334',
+  'rgb(98, 114, 164)': '#9aa6cc',
+};
+const readable = (theme: PrismTheme): PrismTheme => ({
+  ...theme,
+  styles: theme.styles.map((s) => ({
+    ...s,
+    style: {...s.style, color: AA_COLORS[s.style.color?.toLowerCase() ?? ''] ?? s.style.color},
+  })),
+});
 import type * as Preset from '@docusaurus/preset-classic';
 
 const SITE_URL = 'https://docs.authorizer.dev';
+const ORG_ID = 'https://authorizer.dev/#organization';
+
+/**
+ * Adds FAQPage structured data to /faq, built from the headings and answers in
+ * docs/faq.md so that the two can't drift apart.
+ */
+function faqSchemaPlugin(): Plugin {
+  return {
+    name: 'faq-schema',
+    async postBuild({siteDir, outDir}) {
+      const md = await readFile(path.join(siteDir, 'docs/faq.md'), 'utf8');
+      const mainEntity = md
+        .split(/^## /m)
+        .slice(1)
+        .map((block) => {
+          const [name, ...answer] = block.trim().split('\n');
+          return {
+            '@type': 'Question',
+            name: plainText(name),
+            acceptedAnswer: {'@type': 'Answer', text: plainText(answer.join(' '))},
+          };
+        });
+      const json = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity,
+      }).replace(/</g, '\\u003c');
+      const page = path.join(outDir, 'faq/index.html');
+      const html = await readFile(page, 'utf8');
+      await writeFile(
+        page,
+        html.replace('</head>', () => `<script type="application/ld+json">${json}</script></head>`),
+      );
+    },
+  };
+}
+
+const plainText = (md: string) =>
+  md.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+
 /** Dimensions of themeConfig.image (img/authorizer-og.png), which Docusaurus emits per page as og:image */
 const OG_IMAGE_WIDTH = '1536';
 const OG_IMAGE_HEIGHT = '1024';
 
 const config: Config = {
   title: 'Authorizer',
-  tagline: 'Open-source authentication and authorization solution for your applications',
+  tagline: 'Open-source authentication and authorization you host yourself',
   favicon: 'img/favicon.ico',
 
   future: {
@@ -45,6 +104,7 @@ const config: Config = {
   ],
 
   plugins: [
+    faqSchemaPlugin,
     [
       'docusaurus-plugin-llms',
       {
@@ -60,6 +120,7 @@ const config: Config = {
         includeOrder: [
           'introduction.md',
           'getting-started/**',
+          'faq.md',
           'core/**',
           'enterprise/**',
           'sdks/**',
@@ -74,11 +135,30 @@ const config: Config = {
 
   headTags: [
     {
-      tagName: 'meta',
-      attributes: {
-        name: 'keywords',
-        content: 'authorizer, authentication, authorization, open-source, self-hosted, OAuth2, OpenID Connect, social login, magic link, GraphQL, SSO',
-      },
+      tagName: 'script',
+      attributes: {type: 'application/ld+json'},
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Organization',
+            '@id': ORG_ID,
+            name: 'Authorizer',
+            url: 'https://authorizer.dev/',
+            logo: 'https://authorizer.dev/images/favicon_io/android-chrome-512x512.png',
+            sameAs: ['https://github.com/authorizerdev/authorizer', 'https://discord.gg/Zv2D5h6kkK'],
+          },
+          {
+            '@type': 'WebSite',
+            '@id': `${SITE_URL}/#website`,
+            name: 'Authorizer Documentation',
+            url: `${SITE_URL}/`,
+            inLanguage: 'en',
+            publisher: {'@id': ORG_ID},
+            about: {'@id': 'https://authorizer.dev/#software'},
+          },
+        ],
+      }),
     },
     {
       tagName: 'meta',
@@ -210,6 +290,12 @@ const config: Config = {
         // causes the script load to fail (or be blocked locally by
         // ad-blockers) and then every page-view call throws
         // "window.gtag is not a function" at runtime.
+        sitemap: {
+          lastmod: 'date',
+          changefreq: null,
+          priority: null,
+          ignorePatterns: ['/search', '/1.x/**'],
+        },
         gtag: process.env.GOOGLE_ANALYTICS_ID
           ? {
               trackingID: process.env.GOOGLE_ANALYTICS_ID,
@@ -226,7 +312,7 @@ const config: Config = {
   themeConfig: {
     image: 'img/authorizer-og.png',
     metadata: [
-      {name: 'theme-color', content: '#3B82F6'},
+      {name: 'theme-color', content: '#2563eb'},
       {name: 'msapplication-TileColor', content: '#ffffff'},
     ],
     colorMode: {
@@ -272,61 +358,52 @@ const config: Config = {
       ],
     },
     footer: {
-      style: 'dark',
       links: [
         {
-          title: 'Docs',
+          title: 'Quickstarts',
           items: [
-            {
-              label: 'Getting Started',
-              to: '/getting-started',
-            },
-            {
-              label: 'Core',
-              to: '/core',
-            },
-            {
-              label: 'Deployment',
-              to: '/deployment',
-            },
+            {label: 'React', to: '/getting-started/react'},
+            {label: 'Next.js', to: '/getting-started/nextjs'},
+            {label: 'Node.js', to: '/getting-started/nodejs'},
+            {label: 'Go', to: '/getting-started/go'},
+            {label: 'Python', to: '/getting-started/python'},
           ],
         },
         {
-          title: 'SDKs',
+          title: 'Docs',
           items: [
-            {
-              label: 'JavaScript',
-              to: '/sdks/authorizer-js',
-            },
-            {
-              label: 'React',
-              to: '/sdks/authorizer-react',
-            },
-            {
-              label: 'Go',
-              to: '/sdks/authorizer-go',
-            },
+            {label: 'Run the server', to: '/getting-started'},
+            {label: 'Configuration', to: '/core/server-config'},
+            {label: 'Permissions', to: '/core/fga-guide'},
+            {label: 'Deployment', to: '/deployment'},
+            {label: 'FAQ', to: '/faq'},
+          ],
+        },
+        {
+          title: 'Solutions',
+          items: [
+            {label: 'Self-hosted authentication', href: 'https://authorizer.dev/self-hosted-authentication'},
+            {label: 'Enterprise SSO', href: 'https://authorizer.dev/enterprise-sso'},
+            {label: 'AI agents', href: 'https://authorizer.dev/ai-agents'},
+            {label: 'MCP auth', href: 'https://authorizer.dev/mcp-auth'},
+            {label: 'Compare', href: 'https://authorizer.dev/alternatives'},
           ],
         },
         {
           title: 'Community',
           items: [
-            {
-              label: 'Discord',
-              href: 'https://discord.gg/Zv2D5h6kkK',
-            },
-            {
-              label: 'GitHub',
-              href: 'https://github.com/authorizerdev/authorizer',
-            },
+            {label: 'GitHub', href: 'https://github.com/authorizerdev/authorizer'},
+            {label: 'Discord', href: 'https://discord.gg/Zv2D5h6kkK'},
+            {label: 'Examples', href: 'https://github.com/authorizerdev/examples'},
+            {label: 'Contributing', to: '/contributing'},
           ],
         },
       ],
-      copyright: `Copyright \u00a9 ${new Date().getFullYear()} Authorizer. Built with Docusaurus.`,
+      copyright: `Copyright \u00a9 ${new Date().getFullYear()} Authorizer. Apache-2.0.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: readable(prismThemes.github),
+      darkTheme: readable(prismThemes.dracula),
       additionalLanguages: ['go', 'bash', 'graphql', 'yaml', 'toml', 'dart', 'python', 'json'],
     },
   } satisfies Preset.ThemeConfig,

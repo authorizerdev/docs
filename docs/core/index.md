@@ -1,10 +1,11 @@
 ---
 sidebar_position: 1
-title: Overview
+title: "Authorizer Core Overview"
+sidebar_label: "Overview"
 description: "Overview of Authorizer core: the Go auth server, its built-in login UI and admin dashboard, and the GraphQL, REST, gRPC and MCP API surfaces."
 ---
 
-# Authorizer Core
+# Authorizer Core Overview
 
 Authorizer is developed using [Golang](https://golang.org/). Authorizer core comes with:
 

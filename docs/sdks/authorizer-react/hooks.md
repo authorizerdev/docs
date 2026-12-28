@@ -1,10 +1,11 @@
 ---
 sidebar_position: 3
-title: Hooks
+title: "React Hooks"
+sidebar_label: "Hooks"
 description: "The useAuthorizer React hook: read the user, token and loading state and call login, logout and other Authorizer actions from any component."
 ---
 
-# Hooks
+# React Hooks
 
 `@authorizerdev/authorizer-react` exports a hook which can be used in any child component for `AuthorizerProvider`.
 

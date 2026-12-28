@@ -62,7 +62,8 @@ Key flags:
 ```
 
 - **`--redis-url`**: Redis connection string used for session storage.
-  If omitted, sessions are stored in memory (suitable only for dev / single-node setups).
+  If omitted, sessions are stored in the main database, so they survive restarts and are shared by
+  replicas. Rate limits are then counted per replica, so set this flag when you run more than one.
 
 ---
 

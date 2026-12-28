@@ -1,10 +1,11 @@
 ---
 sidebar_position: 4
-title: Integration Guide
+title: "React Integration Guide"
+sidebar_label: "Integration Guide"
 description: "Integrate Authorizer into a real React or Next.js app: protected routes, calling your backend with the access token and role-based UI."
 ---
 
-# Integration Guide
+# React Integration Guide
 
 This guide goes beyond the [components](./components) and [hooks](./hooks) reference and
 shows how to wire `@authorizerdev/authorizer-react` into a real application: protecting

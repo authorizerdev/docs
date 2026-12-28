@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: Human Approval for Agent Actions (CIBA)
-description: "Let an AI agent ask a user to approve one action — a payment, a deletion, an email — with OpenID CIBA in Authorizer, and get a short-lived token bound to exactly that action."
+description: "Let an AI agent ask a user to approve one action, such as a payment or deletion, with OpenID CIBA, and get a short-lived token for only that action."
 ---
 
 # Human approval for agent actions (CIBA)

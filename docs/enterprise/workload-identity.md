@@ -95,7 +95,7 @@ kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'; echo
 
 Then read off each column independently. Authorizer's SSRF guard refuses private, loopback and link-local addresses, so "reachable" throughout means *publicly routable from Authorizer*.
 
-| | `oidc_discovery` | `static_jwks_url` | TokenReview |
+| Question or platform | `oidc_discovery` | `static_jwks_url` | TokenReview |
 |---|---|---|---|
 | **Decided by** | is the **issuer URL** reachable? | is **any copy of the JWKS** reachable? | is the **apiserver** reachable? |
 | **EKS / GKE / AKS** (public issuer, e.g. `https://oidc.eks.<region>.amazonaws.com/id/…`) | ✅ | ✅ not needed | ✅ with a public API endpoint |

@@ -167,7 +167,7 @@ docker run -p 8080:8080 \
 
 #### Prerequisites
 
-- Go >= 1.24 (see `go.mod` in the main repo).
+- Go >= 1.27 (see `go.mod` in the main repo).
 - Node.js >= 18 and npm / pnpm / yarn (only required if you want to build the web UIs).
 
 #### Steps

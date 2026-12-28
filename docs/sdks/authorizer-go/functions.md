@@ -1,10 +1,11 @@
 ---
 sidebar_position: 2
-title: Functions
+title: "Go SDK Functions"
+sidebar_label: "Functions"
 description: "Reference for authorizer-go AuthorizerClient methods: authentication, sessions, profiles, token validation and permission checks."
 ---
 
-# Functions
+# Go SDK Functions
 
 The `AuthorizerClient` provides methods to interact with the Authorizer API. Every method takes a request struct as a parameter and returns a response struct or an error.
 

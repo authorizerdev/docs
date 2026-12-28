@@ -1,13 +1,16 @@
 ---
 sidebar_position: 1
-title: Getting Started
+title: "Getting Started: Run Authorizer Locally"
+sidebar_label: Run the server
 description: "Start Authorizer v2 in minutes from source, Docker, binary, Kubernetes or one-click deploys, with the required CLI flags and a local dev setup."
 ---
 
-# Getting Started
+# Getting started
 
 This guide helps you start **Authorizer v2** using the **CLI-based configuration model**.
 If you are upgrading from v1, read the [Migration v1 to v2](../migration/v1-to-v2) guide alongside this page.
+
+Already have a server running? Go straight to a quickstart: [React](./react), [Next.js](./nextjs), [Node.js](./nodejs), [Go](./go) or [Python](./python).
 
 ---
 
@@ -38,6 +41,7 @@ enrolments and pending OTPs undecryptable. Omit the flag on releases before
 | `--jwt-secret` | JWT signing secret | `test` |
 | `--encryption-key` | At-rest key for TOTP secrets and OTP digests (2.4.0+). Required with `RS*`/`ES*` | *(generate once with `openssl rand -hex 32`)* |
 | `--admin-secret` | Admin secret for admin operations | `admin` |
+| `--url` | Public URL of this server **(required)** | `http://localhost:8080` |
 | `--client-id` | Client identifier **(required)** | `123456` |
 | `--client-secret` | Client secret **(required)** | `secret` |
 
@@ -49,7 +53,7 @@ enrolments and pending OTPs undecryptable. Omit the flag on releases before
 
 ### Prerequisites
 
-- Go **>= 1.24**
+- Go **>= 1.27** (see `go.mod`)
 - Node.js **>= 18** (only if building web UIs)
 - A database (SQLite, Postgres, MySQL, etc.)
 
@@ -59,9 +63,9 @@ enrolments and pending OTPs undecryptable. Omit the flag on releases before
 git clone https://github.com/authorizerdev/authorizer.git
 cd authorizer
 
-go build -o build/authorizer .
+go build -o build/authorizer . && make build-app build-dashboard
 
-./authorizer \
+./build/authorizer \
   --database-type=sqlite \
   --database-url=test.db \
   --url=http://localhost:8080 \
@@ -101,6 +105,7 @@ docker run -p 8080:8080 \
   --database-type=sqlite \
   --database-url=/authorizer/data/data.db \
   --url=http://localhost:8080 \
+  --allowed-origins=http://localhost:8080,http://localhost:3000,http://localhost:5173 \
   --client-id=123456 \
   --client-secret=secret \
   --admin-secret=admin \
@@ -109,7 +114,7 @@ docker run -p 8080:8080 \
   --encryption-key=test-encryption-key
 ```
 
-Open `http://localhost:8080/app` (login) and `http://localhost:8080/dashboard` (admin secret `admin`). The `authorizer_data` volume keeps the SQLite database across restarts. `--url` is required. An app on another origin, such as a dev server on `http://localhost:3000`, also needs `--allowed-origins=http://localhost:8080,http://localhost:3000`. These values are placeholders for local use only.
+Open `http://localhost:8080/app` (login) and `http://localhost:8080/dashboard` (admin secret `admin`). The `authorizer_data` volume keeps the SQLite database across restarts. `--url` is required. `--allowed-origins` lists the addresses that may log in from a browser: the server itself, plus the default Next.js (3000) and Vite (5173) dev servers. Add your own if it differs. These values are placeholders for local use only.
 
 With PostgreSQL:
 
@@ -194,7 +199,7 @@ Since 2.4.0, signup and login offer MFA setup by default: the response says `Pro
 For a quick local dev setup:
 
 ```bash
-./authorizer \
+./build/authorizer \
   --env=development \
   --http-port=8080 \
   --database-type=sqlite \

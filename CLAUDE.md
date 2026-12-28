@@ -16,7 +16,7 @@ npm run typecheck  # TypeScript type checking
 npm run clear      # Clear build cache
 ```
 
-Node.js >= 20.0 required.
+Node.js 26 required (see `.nvmrc`).
 
 ## Architecture
 

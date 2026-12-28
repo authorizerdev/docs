@@ -1,10 +1,11 @@
 ---
 sidebar_position: 3
-title: Fine-Grained Authorization
+title: "Fine-Grained Authorization in Python"
+sidebar_label: "Fine-Grained Authorization"
 description: "Check fine-grained permissions from Python with authorizer-py: check_permissions and list_permissions against Authorizer's embedded OpenFGA engine."
 ---
 
-# Fine-Grained Authorization (FGA)
+# Fine-Grained Authorization in Python
 
 Authorizer ships with an embedded [OpenFGA](https://openfga.dev) relationship-based
 authorization (ReBAC) engine. The Python SDK exposes two client-facing methods to query

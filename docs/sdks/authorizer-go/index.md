@@ -1,10 +1,11 @@
 ---
 sidebar_position: 1
-title: Getting Started
+title: "Go SDK"
+sidebar_label: "Getting Started"
 description: "Get started with authorizer-go, the official Go SDK for Authorizer: install, create a client and validate users from your Go backend."
 ---
 
-# Getting Started
+# Go SDK
 
 ## Official Documentation
 

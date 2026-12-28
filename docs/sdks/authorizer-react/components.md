@@ -1,10 +1,11 @@
 ---
 sidebar_position: 2
-title: Components
+title: "React Login Components"
+sidebar_label: "Components"
 description: "React components from @authorizerdev/authorizer-react: AuthorizerProvider, login, signup, magic link, social login and password reset forms."
 ---
 
-# Components
+# React Login Components
 
 `@authorizerdev/authorizer-react` exports the few components that you can use in your react application. This will help you build authentication and authorization faster for your application.
 

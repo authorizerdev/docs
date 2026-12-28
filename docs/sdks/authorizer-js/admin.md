@@ -1,10 +1,11 @@
 ---
 sidebar_position: 3
-title: Protocols & Admin API
+title: "JavaScript SDK: Protocols and Admin API"
+sidebar_label: "Protocols & Admin API"
 description: "Admin and protocol APIs in @authorizerdev/authorizer-js: manage users, clients, organizations and FGA, and use OAuth/OIDC helpers from JavaScript."
 ---
 
-# Protocols & Admin API
+# JavaScript SDK: Protocols and Admin API
 
 _Added in `@authorizerdev/authorizer-js` for Authorizer **2.3.0-rc.9**._
 
