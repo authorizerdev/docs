@@ -1,10 +1,11 @@
 ---
 sidebar_position: 1
-title: Getting Started
+title: "JavaScript SDK"
+sidebar_label: "Getting Started"
 description: "Get started with @authorizerdev/authorizer-js, the universal JavaScript SDK for Authorizer in the browser and Node.js (ESM, CommonJS and UMD builds)."
 ---
 
-# Getting Started
+# JavaScript SDK
 
 [`@authorizerdev/authorizer-js`](https://www.npmjs.com/package/@authorizerdev/authorizer-js) is universal javaScript SDK for Authorizer API.
 It supports:

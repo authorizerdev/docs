@@ -1,10 +1,11 @@
 ---
 sidebar_position: 2
-title: Example
+title: "Go API Gateway Example"
+sidebar_label: "Example"
 description: "Example Go (Gin) middleware that validates Authorizer access tokens from the Authorization header with the authorizer-go SDK."
 ---
 
-# How to use authorizer as API gateway
+# Go API Gateway Example
 
 > Note: This example demonstrates how to use authorizer in middleware for a [go-gin](https://github.com/gin-gonic/gin) server. But logic remains the same under the hood, where you can get auth token from `header` and validate it via authorizer SDK
 

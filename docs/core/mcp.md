@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: MCP Server
-description: "Authorizer's built-in MCP server: let Claude, Cursor or any MCP host authenticate with OAuth 2.1 and call profile and permission-check tools for a user."
+description: "Authorizer's built-in MCP server: let MCP clients such as Claude Code sign in with OAuth 2.1 and call profile and permission-check tools for a user."
 ---
 
 # MCP Server
@@ -175,7 +175,7 @@ The industry moved the same way:
 
 | Product | Approach |
 | --- | --- |
-| [Auth0](https://auth0.com/ai/docs/mcp/guides/registering-your-mcp-client-application/dynamic-client-registration) | DCR is Enterprise-only, disabled by default, and needs tenant ACLs or a reverse proxy in front. Auth0 recommends CIMD instead for production |
+| [Auth0](https://auth0.com/ai/docs/mcp/guides/registering-your-mcp-client-application/dynamic-client-registration) | DCR is disabled by default. Auth0 advises securing it with a tenant ACL or a reverse proxy (options for Enterprise customers), and recommends CIMD instead for production |
 | Keycloak | Has had OIDC DCR for years; ships experimental CIMD |
 | Google Drive's MCP server | Rejects DCR outright (HTTP 400) |
 | [Anthropic](https://claude.com/docs/connectors/building/authentication) | Steers directory traffic to CIMD or Anthropic-held credentials, because DCR registers a fresh client on every connection |

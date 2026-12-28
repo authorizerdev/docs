@@ -1,10 +1,11 @@
 ---
 sidebar_position: 4
-title: Protocols & Admin API
+title: "Python SDK: Protocols and Admin API"
+sidebar_label: "Protocols & Admin API"
 description: "Admin and protocol APIs in authorizer-py: manage users, clients, organizations and FGA, and use OAuth/OIDC helpers from Python."
 ---
 
-# Protocols & Admin API
+# Python SDK: Protocols and Admin API
 
 _Added in `authorizer-py` for Authorizer **2.3.0-rc.9**._
 

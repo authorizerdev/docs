@@ -1,10 +1,11 @@
 ---
 sidebar_position: 2
-title: Components
+title: "Svelte Login Components"
+sidebar_label: "Components"
 description: "Svelte components from @authorizerdev/authorizer-svelte for login, signup, magic link, social login and password reset."
 ---
 
-# Components
+# Svelte Login Components
 
 `@authorizerdev/authorizer-svelte` exports the few components that you can use in your svelte application. This will help you build authentication and authorization faster for your application.
 

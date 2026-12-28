@@ -1,10 +1,11 @@
 ---
 sidebar_position: 2
-title: Functions
+title: "JavaScript SDK Functions"
+sidebar_label: "Functions"
 description: "Reference for @authorizerdev/authorizer-js functions: signup, login, magic link, OTP, profile, sessions, token validation and permission checks."
 ---
 
-# Functions
+# JavaScript SDK Functions
 
 [`@authorizerdev/authorizer-js`](https://www.npmjs.com/package/@authorizerdev/authorizer-js) SDK comes with bunch of utility functions, that you can use to perform various operations without worrying about the API details.
 

@@ -31,7 +31,7 @@ You can also deploy Authorizer instance using
 > ```bash
 > ./authorizer --database-type=sqlite --database-url=test.db --url=http://localhost:8080 --jwt-type=HS256 --jwt-secret=test --encryption-key=test-encryption-key --admin-secret=admin --client-id=123456 --client-secret=secret
 > ```
-> You can also configure `--redis-url` to have persisted sessions. For more information check [Server Configuration](/core/server-config).
+> You can also configure `--redis-url` to keep sessions in Redis instead of the main database. For more information check [Server Configuration](/core/server-config).
 
 In case of Hasura, we need to have database type as `postgres` / `mysql` or the one that is supported by Hasura and connect that database with Authorizer instance via Database Environment Variables.
 

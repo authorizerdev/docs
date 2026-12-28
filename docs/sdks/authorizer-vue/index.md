@@ -1,10 +1,11 @@
 ---
 sidebar_position: 1
-title: Getting Started
+title: "Vue SDK"
+sidebar_label: "Getting Started"
 description: "Add Authorizer authentication to a Vue 3 app with the Authorizer Vue SDK: install, configure the plugin and render login components."
 ---
 
-# Getting Started
+# Vue SDK
 
 Vue 3 SDK for [authorizer.dev](https://authorizer.dev) integration in your [Vue](https://vuejs.org/) application. This will allow you to have authentication and authorization ready in minutes.
 

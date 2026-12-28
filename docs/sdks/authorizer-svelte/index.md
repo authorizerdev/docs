@@ -1,10 +1,11 @@
 ---
 sidebar_position: 1
-title: Getting Started
+title: "Svelte SDK"
+sidebar_label: "Getting Started"
 description: "Add Authorizer authentication to a Svelte app with @authorizerdev/authorizer-svelte: install, configure the provider and render login."
 ---
 
-# Getting Started
+# Svelte SDK
 
 Svelte SDK for [authorizer.dev](https://authorizer.dev) integration in your [svelte-js](https://svelte.dev/) application. This will allow you to have authentication and authorization ready in minutes.
 

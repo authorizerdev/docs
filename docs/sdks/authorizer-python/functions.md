@@ -1,10 +1,11 @@
 ---
 sidebar_position: 2
-title: Functions
+title: "Python SDK Functions"
+sidebar_label: "Functions"
 description: "Reference for authorizer-py sync and async client methods: authentication, sessions, profiles, token validation and permissions."
 ---
 
-# Functions
+# Python SDK Functions
 
 Every method below exists on **both** `AuthorizerClient` (sync) and
 `AsyncAuthorizerClient` (async). On the async client the calls are coroutines — `await`

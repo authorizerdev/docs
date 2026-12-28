@@ -223,12 +223,12 @@ Authorizer creates and manages the following tables/collections:
 
 ## Session Store
 
-For each request requiring authorization, Authorizer validates the HTTP Cookie or Authorization header. To improve throughput, an in-memory store is used.
+For each request requiring authorization, Authorizer validates the HTTP Cookie or Authorization header. That lookup goes to the session store.
 
 Authorizer supports two session stores:
 
 - [Redis](https://redis.io/) -- configured via `--redis-url`. Persisted as long as Redis is running.
-- In-memory -- default when no Redis URL is set. Not recommended for production.
+- The main database -- default when no Redis URL is set. Sessions survive restarts and are shared by replicas, but each request adds a database read, and rate limits are counted per replica.
 
 Example with Redis:
 
